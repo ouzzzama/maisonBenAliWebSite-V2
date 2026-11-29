@@ -11,6 +11,20 @@
   var root = document.documentElement;
   var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
+  /* Pages Benali Cars : le contenu reste celui du mode clair, seuls l'en-tête
+     et le dock flottant passent en sombre (attribut data-chrome). */
+  var CARS_PAGES = /(^|\/)(benali-cars|voiture-details)(\.html)?\/?$/i;
+
+  function isCarsPage() {
+    if (root.hasAttribute("data-cars-page")) return true;
+    if (CARS_PAGES.test(window.location.pathname)) return true;
+    return !!(document.body && document.body.classList.contains("cars-page"));
+  }
+
+  function isDark() {
+    return root.getAttribute("data-theme") === "dark" || root.getAttribute("data-chrome") === "dark";
+  }
+
   function stored() {
     try {
       return localStorage.getItem(KEY);
@@ -28,10 +42,17 @@
   }
 
   function apply(theme, animate) {
-    if (theme === "dark") {
+    var dark = theme === "dark";
+    var chromeOnly = dark && isCarsPage();
+
+    root.removeAttribute("data-theme");
+    root.removeAttribute("data-chrome");
+
+    if (chromeOnly) {
+      root.setAttribute("data-chrome", "dark");
+      root.setAttribute("data-cars-page", "");
+    } else if (dark) {
       root.setAttribute("data-theme", "dark");
-    } else {
-      root.removeAttribute("data-theme");
     }
     if (animate) {
       root.classList.add("mb-theme-anim");
@@ -39,7 +60,7 @@
         root.classList.remove("mb-theme-anim");
       }, 600);
     }
-    swapLogos(theme === "dark");
+    swapLogos(dark);
     sync();
   }
 
@@ -65,7 +86,7 @@
   }
 
   function sync() {
-    var dark = root.getAttribute("data-theme") === "dark";
+    var dark = isDark();
     toggles.forEach(function (button) {
       button.setAttribute("aria-pressed", dark ? "true" : "false");
       button.setAttribute("aria-label", dark ? "Passer au mode clair" : "Passer au mode sombre");
@@ -74,7 +95,7 @@
   }
 
   function toggle() {
-    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    var next = isDark() ? "light" : "dark";
     save(next);
     apply(next, true);
   }
@@ -117,7 +138,7 @@
 
   function boot() {
     mount();
-    swapLogos(root.getAttribute("data-theme") === "dark");
+    swapLogos(isDark());
   }
 
   if (document.readyState === "loading") {
@@ -129,7 +150,7 @@
   /* Les menus reconstruits (overlay, navigation) peuvent retirer le bouton. */
   var observer = new MutationObserver(function () {
     if (!document.querySelector(".mb-theme-toggle")) mount();
-    swapLogos(root.getAttribute("data-theme") === "dark");
+    swapLogos(isDark());
   });
   document.addEventListener("DOMContentLoaded", function () {
     observer.observe(document.body, {

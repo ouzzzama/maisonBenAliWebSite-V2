@@ -110,6 +110,9 @@ function store(): Record<CollectionName, Row[]> {
       vehicles: [...demoData.vehicles] as unknown as Row[],
       announcements: [...demoData.announcements] as unknown as Row[],
       tasks: [...demoData.tasks] as unknown as Row[],
+      paperDocs: [...demoData.paperDocs] as unknown as Row[],
+      paperFiles: [...demoData.paperFiles] as unknown as Row[],
+      paperProfile: [...demoData.paperProfile] as unknown as Row[],
     };
   }
   return cache.__crmStore;
@@ -172,7 +175,15 @@ export async function updateRow(collection: CollectionName, id: string, data: Ro
 export async function deleteRow(collection: CollectionName, id: string): Promise<boolean> {
   const prisma = getPrisma();
   if (prisma) {
-    await prisma[MODEL[collection]].delete({ where: { id } });
+    /* La base est la source de vérité : sans base locale, la recherche plus bas
+       ne trouverait jamais la ligne (d'où un 404 alors que la suppression a eu
+       lieu). On renvoie donc le résultat de la suppression Prisma. */
+    try {
+      await prisma[MODEL[collection]].delete({ where: { id } });
+      return true;
+    } catch {
+      return false;
+    }
   }
   const list = store()[collection] ?? [];
   const index = list.findIndex((row) => row.id === id);

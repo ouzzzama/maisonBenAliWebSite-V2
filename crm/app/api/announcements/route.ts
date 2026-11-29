@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAnnouncement, saveAnnouncement } from "@/lib/announcement";
-import type { AnnouncementItem } from "@/lib/announcement";
+import type { AnnouncementItem, AnnouncementTheme } from "@/lib/announcement";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +27,7 @@ export async function PATCH(request: NextRequest) {
       ctaLabel?: string;
       ctaHref?: string;
       items?: AnnouncementItem[];
+      themes?: AnnouncementTheme[];
     };
     const updated = await saveAnnouncement(body);
     return NextResponse.json(updated);

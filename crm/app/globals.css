@@ -490,3 +490,31 @@ h1,
     display: none;
   }
 }
+
+/* --- Impression papeterie : seule la feuille du document s'imprime -------- */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .paper-sheet,
+  .paper-sheet * {
+    visibility: visible !important;
+  }
+
+  .paper-sheet {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}

@@ -89,8 +89,8 @@
 
   /* four quick actions around the circle: two on the left, two on the right */
   var QUICK = [
-    { label: "Séjours Airbnb", icon: "fab fa-airbnb", href: "proprietes-projets" },
-    { label: "Location de voiture", icon: "fas fa-car", href: "ecosysteme-360" },
+    { label: "Séjours Airbnb — Taghazout Bay", icon: "fab fa-airbnb", href: "proprietes-projets?location=taghazout" },
+    { label: "Location de voiture — Benali Cars", icon: "fas fa-car", href: "benali-cars" },
     { label: "Appeler l'agence", icon: "fas fa-phone", href: "tel:+212661191787" },
     { label: "Écrire sur WhatsApp", icon: "fab fa-whatsapp", href: "https://wa.me/212661191787" }
   ];

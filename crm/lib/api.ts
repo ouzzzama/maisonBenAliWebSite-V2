@@ -26,6 +26,9 @@ const PREFIX: Record<CollectionName, string> = {
   vehicles: "vh",
   announcements: "an",
   tasks: "tk",
+  paperDocs: "dc",
+  paperFiles: "pf",
+  paperProfile: "pp",
 };
 
 const now = () => new Date().toISOString();
@@ -73,6 +76,36 @@ export function withDefaults(collection: CollectionName, body: Row): Row {
     row.year ??= new Date().getFullYear();
     row.excerpt ??= "";
     row.content ??= "";
+  }
+  if (collection === "paperDocs") {
+    row.status ??= "DRAFT";
+    row.kind ??= "FACTURE";
+    row.items ??= [];
+    row.taxRate ??= 20;
+    row.issueDate ??= now();
+    row.clientName ??= "";
+    row.clientEmail ??= "";
+    row.clientAddress ??= "";
+    row.subject ??= "";
+    row.notes ??= "";
+    if (!row.number) {
+      const prefix: Record<string, string> = {
+        FACTURE: "FA",
+        DEVIS: "DV",
+        CONTRAT: "CT",
+        RECU: "RC",
+        ATTESTATION: "AT",
+        BON: "BC",
+      };
+      const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      row.number = `${prefix[String(row.kind)] ?? "DOC"}-${stamp}-${String(Math.floor(Math.random() * 900 + 100))}`;
+    }
+  }
+  if (collection === "paperFiles") {
+    row.category ??= "DOCUMENT";
+    row.mime ??= "";
+    row.size ??= 0;
+    row.notes ??= "";
   }
   if (collection === "announcements") {
     row.active ??= true;

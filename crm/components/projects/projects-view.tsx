@@ -22,6 +22,7 @@ import { Pill, StatusBadge } from "@/components/ui/badge";
 import { resolveImage } from "@/lib/images";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { DatePicker } from "@/components/ui/date-picker";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { ImageUploadButton } from "@/components/ui/image-upload";
 import { projectSchema, type ProjectInput } from "@/lib/validators";
@@ -656,11 +657,23 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
             </div>
             <div>
               <Label>Début</Label>
-              <Input type="date" {...form.register("startsAt")} />
+              <DatePicker
+                value={form.watch("startsAt") ?? ""}
+                onChange={(value) =>
+                  form.setValue("startsAt", value, { shouldDirty: true, shouldValidate: true })
+                }
+                onBlur={() => form.trigger("startsAt")}
+              />
             </div>
             <div>
               <Label>Livraison</Label>
-              <Input type="date" {...form.register("endsAt")} />
+              <DatePicker
+                value={form.watch("endsAt") ?? ""}
+                onChange={(value) =>
+                  form.setValue("endsAt", value, { shouldDirty: true, shouldValidate: true })
+                }
+                onBlur={() => form.trigger("endsAt")}
+              />
             </div>
           </div>
           <div>

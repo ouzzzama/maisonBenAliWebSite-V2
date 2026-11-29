@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
+import { DatePicker } from "@/components/ui/date-picker";
 import { cn } from "@/lib/utils";
 
 export type MilestoneDraft = { title: string; dueAt: string; done: boolean };
@@ -99,12 +100,13 @@ export function MilestonesEditor({
               )}
             />
 
-            <input
-              type="date"
+            <DatePicker
+              small
               value={milestone.dueAt}
-              onChange={(event) => update(index, { dueAt: event.target.value })}
-              aria-label="Échéance du jalon"
-              className="h-8 shrink-0 rounded-lg border border-ink/10 bg-white px-2 text-[12px] text-ink/70 outline-none transition hover:border-ink/25 focus:border-coral/60"
+              onChange={(value) => update(index, { dueAt: value })}
+              ariaLabel="Échéance du jalon"
+              placeholder="Échéance"
+              className="w-[136px] shrink-0"
             />
 
             <button

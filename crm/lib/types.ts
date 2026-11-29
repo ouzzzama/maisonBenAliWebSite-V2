@@ -15,4 +15,7 @@ export type CollectionName =
   | "emails"
   | "vehicles"
   | "announcements"
-  | "tasks";
+  | "tasks"
+  | "paperDocs"
+  | "paperFiles"
+  | "paperProfile";

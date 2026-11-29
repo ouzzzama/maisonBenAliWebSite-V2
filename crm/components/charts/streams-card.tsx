@@ -44,6 +44,11 @@ export function StreamsChart({ data }: { data: { name: string; value: number }[]
        exactement sa part du cercle, sans mordre sur le secteur voisin. */
     const cap = rounded ? THICKNESS : 0;
     const gap = rounded ? 4 : 2;
+    /* Sous 7,5 %, un trait de quelques pixels de long ressemblerait à une
+       encoche, pas à un secteur : on le dessine en pastille ronde (longueur
+       quasi nulle + bouts arrondis = un cercle de l'épaisseur de l'anneau),
+       centrée sur sa part du cercle. */
+    const dot = display > 0 && !rounded;
     /* Chaque secteur est posé par rotation, jamais par décalage de motif :
        un dashoffset négatif ferait réapparaître un morceau de trait au début
        du cercle, par-dessus le secteur suivant. */
@@ -52,9 +57,11 @@ export function StreamsChart({ data }: { data: { name: string; value: number }[]
       index,
       display,
       rounded,
+      dot,
       visible: display > 0,
-      length: Math.max(display > 0 ? 0.8 : 0, full - cap - gap),
-      angle: ((cursor + cap / 2) / CIRCUMFERENCE) * 360,
+      length: dot ? 0.01 : Math.max(0.8, full - cap - gap),
+      angle:
+        ((cursor + (dot ? full / 2 : cap / 2)) / CIRCUMFERENCE) * 360,
     };
     cursor += full;
     return arc;
@@ -82,6 +89,9 @@ export function StreamsChart({ data }: { data: { name: string; value: number }[]
         <g transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}>
           {arcs
             .filter((arc) => arc.visible)
+            /* les pastilles sont dessinées en dernier : une pastille de 1 %
+               déborde forcément sur ses voisins, on la garde donc visible */
+            .sort((a, b) => Number(a.dot) - Number(b.dot))
             .map((arc) => (
               <circle
                 key={arc.name}
@@ -95,7 +105,7 @@ export function StreamsChart({ data }: { data: { name: string; value: number }[]
                     : SEGMENTS[arc.index % SEGMENTS.length]
                 }
                 strokeWidth={THICKNESS}
-                strokeLinecap={arc.rounded ? "round" : "butt"}
+                strokeLinecap={arc.dot ? "round" : "butt"}
                 strokeDasharray={`${arc.length} ${CIRCUMFERENCE - arc.length}`}
                 transform={`rotate(${arc.angle} ${SIZE / 2} ${SIZE / 2})`}
               />
@@ -104,28 +114,36 @@ export function StreamsChart({ data }: { data: { name: string; value: number }[]
       </svg>
 
       <ul className="mt-5 grid w-full grid-cols-2 gap-x-4 gap-y-2">
-        {data.map((entry, index) => (
-          <li key={entry.name} className="flex min-w-0 items-center gap-2 text-[11.5px] text-white/90">
-            <span
-              className="size-2.5 shrink-0 rounded-full"
-              style={
-                index === HATCHED && arcs[index]?.rounded
-                  ? {
-                      backgroundImage:
-                        "repeating-linear-gradient(45deg, #122b43 0 2px, rgba(255,255,255,0.85) 2px 4px)",
-                    }
-                  : { background: SEGMENTS[index % SEGMENTS.length] }
-              }
-            />
-            <span className="truncate">{entry.name}</span>
-            <span className="ml-auto shrink-0 font-semibold text-white">
-              {formatMAD(entry.value)}
-            </span>
-            <span className="w-9 shrink-0 text-right text-[10.5px] text-white/60">
-              {arcs[index] ? `${Math.round(arcs[index].display * 1000) / 10} %` : "0 %"}
-            </span>
-          </li>
-        ))}
+        {/* les activités à 0,00 n'ont pas de secteur sur l'anneau : on ne les
+            liste pas non plus */}
+        {data
+          .map((entry, index) => ({ entry, index }))
+          .filter(({ entry }) => Math.max(0, entry.value) > 0)
+          .map(({ entry, index }) => (
+            <li
+              key={entry.name}
+              className="flex min-w-0 items-center gap-2 text-[11.5px] text-white/90"
+            >
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={
+                  index === HATCHED && arcs[index]?.rounded
+                    ? {
+                        backgroundImage:
+                          "repeating-linear-gradient(45deg, #122b43 0 2px, rgba(255,255,255,0.85) 2px 4px)",
+                      }
+                    : { background: SEGMENTS[index % SEGMENTS.length] }
+                }
+              />
+              <span className="truncate">{entry.name}</span>
+              <span className="ml-auto shrink-0 font-semibold text-white">
+                {formatMAD(entry.value)}
+              </span>
+              <span className="w-9 shrink-0 text-right text-[10.5px] text-white/60">
+                {arcs[index] ? `${Math.round(arcs[index].display * 1000) / 10} %` : "0 %"}
+              </span>
+            </li>
+          ))}
       </ul>
     </div>
   );

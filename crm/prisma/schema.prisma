@@ -275,6 +275,8 @@ model Announcement {
   ctaHref   String   @default("proprietes-projets")
   /// [{ title, detail }] — messages qui défilent dans le bandeau.
   items     Json     @default("[]")
+  /// [{ id, name, badge, ctaLabel, ctaHref, items }] — thèmes prêts à lancer.
+  themes    Json     @default("[]")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -492,4 +494,63 @@ model Task {
   updatedAt   DateTime  @updatedAt
 
   @@index([pole, status])
+}
+
+/* ------------------------------------------------------------ papeterie -- */
+
+/// Documents générés par la maison : factures, devis, contrats, reçus…
+model PaperDoc {
+  id            String    @id @default(cuid())
+  kind          String    @default("FACTURE")
+  number        String    @default("")
+  status        String    @default("DRAFT")
+  clientName    String    @default("")
+  clientEmail   String    @default("")
+  clientAddress String    @default("")
+  subject       String    @default("")
+  /// [{ label, qty, price }]
+  items         Json      @default("[]")
+  taxRate       Float     @default(20)
+  notes         String    @default("") @db.Text
+  issueDate     DateTime  @default(now())
+  dueDate       DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([kind, status])
+}
+
+/// Papeterie de la maison : logo, tampon, formulaires, modèles, PDF signés.
+model PaperFile {
+  id        String   @id @default(cuid())
+  name      String
+  category  String   @default("DOCUMENT")
+  url       String
+  mime      String   @default("")
+  size      Int      @default(0)
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+}
+
+/// En-tête des documents : identité légale, coordonnées, logo et tampon.
+model PaperProfile {
+  id         String   @id @default("paper_profile")
+  name       String   @default("Maison Benali")
+  legalName  String   @default("")
+  address    String   @default("")
+  city       String   @default("")
+  phone      String   @default("")
+  email      String   @default("")
+  website    String   @default("")
+  ice        String   @default("")
+  rc         String   @default("")
+  ifNumber   String   @default("")
+  patente    String   @default("")
+  cnss       String   @default("")
+  iban       String   @default("")
+  bank       String   @default("")
+  footer     String   @default("")
+  logoUrl    String   @default("")
+  stampUrl   String   @default("")
+  updatedAt  DateTime @updatedAt
 }

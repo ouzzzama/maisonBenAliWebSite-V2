@@ -23,6 +23,7 @@ import { useCollection } from "@/components/admin/use-collection";
 import { StatusBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { DatePicker } from "@/components/ui/date-picker";
 import { FieldError, Input, Label, Select } from "@/components/ui/field";
 import { LazyRevenueChart } from "@/components/charts/lazy-revenue-chart";
 import { STREAMS, STREAM_OPTIONS, normalizeStream, streamLabel } from "@/lib/streams";
@@ -568,7 +569,13 @@ export function FinanceView({
             </div>
             <div>
               <Label>Date</Label>
-              <Input type="date" {...form.register("occurredAt")} />
+              <DatePicker
+                value={form.watch("occurredAt") ?? ""}
+                onChange={(value) =>
+                  form.setValue("occurredAt", value, { shouldDirty: true, shouldValidate: true })
+                }
+                onBlur={() => form.trigger("occurredAt")}
+              />
               <FieldError>{form.formState.errors.occurredAt?.message}</FieldError>
             </div>
             <div>

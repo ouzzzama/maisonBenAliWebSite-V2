@@ -1032,7 +1032,10 @@ type PrismaModelName =
   | "post"
   | "vehicle"
   | "task"
-  | "announcement";
+  | "announcement"
+  | "paperDoc"
+  | "paperFile"
+  | "paperProfile";
 
 export type Product = {
   id: string;
@@ -1428,6 +1431,17 @@ export const demoVehicles: Vehicle[] = [
 /** Un message défilant du bandeau : un titre et un détail. */
 export type AnnouncementItem = { title: string; detail: string };
 
+/** Thème prêt à lancer : un bandeau complet, enregistré et réutilisable. */
+export type AnnouncementTheme = {
+  id: string;
+  name: string;
+  badge: string;
+  ctaLabel: string;
+  ctaHref: string;
+  items: AnnouncementItem[];
+  savedAt: string;
+};
+
 /** Bandeau orange de l'accueil, piloté depuis CRM → Bandeau du site. */
 export type Announcement = {
   id: string;
@@ -1436,6 +1450,7 @@ export type Announcement = {
   ctaLabel: string;
   ctaHref: string;
   items: AnnouncementItem[];
+  themes: AnnouncementTheme[];
   updatedAt: string;
 };
 
@@ -1453,6 +1468,7 @@ export const demoAnnouncements: Announcement[] = [
       { title: "Investissement clé en main", detail: "conciergerie 360°" },
       { title: "Estimation gratuite", detail: "réponse sous 24 h" },
     ],
+    themes: [],
     updatedAt: new Date().toISOString(),
   },
 ];
@@ -1561,6 +1577,85 @@ const demoTasks: Task[] = [
   },
 ];
 
+/* ------------------------------------------------------------- papeterie -- */
+
+export type PaperDocItem = { label: string; qty: number; price: number };
+
+export type PaperDoc = {
+  id: string;
+  kind: string;
+  number: string;
+  status: string;
+  clientName: string;
+  clientEmail: string;
+  clientAddress: string;
+  subject: string;
+  items: PaperDocItem[];
+  taxRate: number;
+  notes: string;
+  issueDate: string;
+  dueDate: string | null;
+  createdAt: string;
+};
+
+export type PaperFile = {
+  id: string;
+  name: string;
+  category: string;
+  url: string;
+  mime: string;
+  size: number;
+  notes: string;
+  createdAt: string;
+};
+
+export type PaperProfile = {
+  id: string;
+  name: string;
+  legalName: string;
+  address: string;
+  city: string;
+  phone: string;
+  email: string;
+  website: string;
+  ice: string;
+  rc: string;
+  ifNumber: string;
+  patente: string;
+  cnss: string;
+  iban: string;
+  bank: string;
+  footer: string;
+  logoUrl: string;
+  stampUrl: string;
+  updatedAt: string;
+};
+
+export const demoPaperDocs: PaperDoc[] = [];
+export const demoPaperFiles: PaperFile[] = [];
+
+export const demoPaperProfile: PaperProfile = {
+  id: "paper_profile",
+  name: "Maison Benali",
+  legalName: "Maison Benali SARL",
+  address: "Boulevard Hassan II, Founty",
+  city: "Agadir 80000, Maroc",
+  phone: "+212 661 191 787",
+  email: "contact@maisonbenali.com",
+  website: "maisonbenali.com",
+  ice: "",
+  rc: "",
+  ifNumber: "",
+  patente: "",
+  cnss: "",
+  iban: "",
+  bank: "",
+  footer: "Maison Benali · L'excellence immobilière à Agadir",
+  logoUrl: "",
+  stampUrl: "",
+  updatedAt: new Date().toISOString(),
+};
+
 export const demoData = {
   leads: demoLeads,
   products: demoProducts,
@@ -1577,6 +1672,9 @@ export const demoData = {
   vehicles: demoVehicles,
   announcements: demoAnnouncements,
   tasks: demoTasks,
+  paperDocs: demoPaperDocs,
+  paperFiles: demoPaperFiles,
+  paperProfile: [demoPaperProfile],
   scope: {
     leads: "lead",
     clients: "client",
@@ -1593,6 +1691,9 @@ export const demoData = {
     vehicles: "vehicle",
     announcements: "announcement",
     tasks: "task",
+    paperDocs: "paperDoc",
+    paperFiles: "paperFile",
+    paperProfile: "paperProfile",
   } as Record<string, PrismaModelName>,
 };
 

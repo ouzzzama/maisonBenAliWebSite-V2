@@ -5,6 +5,9 @@ import {
   CalendarClock,
   Check,
   CircleDot,
+  Copy,
+  Link2,
+  LockKeyhole,
   Pencil,
   Plus,
   RotateCcw,
@@ -14,6 +17,7 @@ import {
 import { PageHeader } from "@/components/admin/page-header";
 import { useCollection } from "@/components/admin/use-collection";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import type { Task, TaskPole, TaskPriority, TaskStatus } from "@/lib/demo-data";
@@ -101,6 +105,15 @@ const emptyDraft: Draft = {
 
 const toDateInput = (value: string | null) => (value ? value.slice(0, 10) : "");
 
+/** « Salma Idrissi » -> « salma-idrissi » : identifiant lisible du lien d'accès. */
+const slugify = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
@@ -116,12 +129,39 @@ export function TasksView({ initial }: { initial: Task[] }) {
   const [assignee, setAssignee] = React.useState("");
   const [saving, setSaving] = React.useState(false);
 
+  /* Accès par lien : /admin/rh?access=salma-idrissi n'affiche que les tâches
+     de cette personne. Sans paramètre, la direction voit toute l'équipe. */
+  const [accessParam, setAccessParam] = React.useState("");
+  const [accessOpen, setAccessOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState("");
+  const [origin, setOrigin] = React.useState("");
+
+  React.useEffect(() => {
+    const read = () =>
+      setAccessParam(new URLSearchParams(window.location.search).get("access") ?? "");
+    read();
+    setOrigin(window.location.origin);
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+
+  const accessMember = React.useMemo(() => {
+    if (!accessParam) return null;
+    const wanted = slugify(accessParam);
+    return (
+      TEAM.find((member) => slugify(member.name) === wanted) ?? {
+        name: accessParam,
+        role: "Accès limité",
+      }
+    );
+  }, [accessParam]);
+
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
   const openCreate = () => {
     setEditing(null);
-    setDraft({ ...emptyDraft, pole: draft.pole });
+    setDraft({ ...emptyDraft, pole: draft.pole, assignee: accessMember?.name ?? "" });
     setOpen(true);
   };
 
@@ -169,10 +209,25 @@ export function TasksView({ initial }: { initial: Task[] }) {
     tasks.remove(task.id);
   };
 
-  const filtered = React.useMemo(
-    () => tasks.items.filter((task) => !assignee || task.assignee === assignee),
-    [tasks.items, assignee]
-  );
+  const filtered = React.useMemo(() => {
+    if (accessMember) {
+      const who = accessMember.name.toLowerCase();
+      return tasks.items.filter((task) => (task.assignee ?? "").toLowerCase() === who);
+    }
+    return tasks.items.filter((task) => !assignee || task.assignee === assignee);
+  }, [tasks.items, assignee, accessMember]);
+
+  const copyAccessLink = async (memberName: string) => {
+    const base = origin || window.location.origin;
+    const url = `${base}/admin/rh?access=${slugify(memberName)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.prompt("Copiez le lien d'accès :", url);
+    }
+    setCopied(memberName);
+    window.setTimeout(() => setCopied(""), 2200);
+  };
 
   const counts = React.useMemo(
     () => ({
@@ -195,12 +250,36 @@ export function TasksView({ initial }: { initial: Task[] }) {
         title="Tâches & équipe"
         description="Répartissez les tâches par pôle — commercial, réception, gestion de stock — et suivez ce qui est fait."
         actions={
-          <Button variant="coral" onClick={openCreate}>
-            <Plus className="size-4" />
-            Nouvelle tâche
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => setAccessOpen(true)}>
+              <Link2 className="size-4" />
+              Accès
+            </Button>
+            <Button variant="coral" onClick={openCreate}>
+              <Plus className="size-4" />
+              Nouvelle tâche
+            </Button>
+          </div>
         }
       />
+
+      {accessMember ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-coral/20 bg-coral/[0.06] px-3.5 py-2.5">
+          <span className="inline-flex flex-wrap items-center gap-2 text-[12px] font-semibold text-ink">
+            <LockKeyhole className="size-3.5 text-coral" />
+            Accès limité · {accessMember.name}
+            <span className="font-normal text-ink/50">
+              — cette vue ne montre que ses tâches
+            </span>
+          </span>
+          <a
+            href="/admin/rh"
+            className="rounded-full bg-white px-3 py-1 text-[11.5px] font-semibold text-ink/70 ring-1 ring-inset ring-ink/10 transition hover:text-ink"
+          >
+            Voir toute l&apos;équipe
+          </a>
+        </div>
+      ) : null}
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
@@ -219,22 +298,30 @@ export function TasksView({ initial }: { initial: Task[] }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink/45">
-            Assigné à
+            {accessMember ? "Accès" : "Assigné à"}
           </span>
-          <div className="w-52">
-            <Select
-              aria-label="Filtrer par membre de l'équipe"
-              value={assignee}
-              onChange={(event) => setAssignee(event.target.value)}
-            >
-              <option value="">Toute l&apos;équipe</option>
-              {members.map((member) => (
-                <option key={member} value={member}>
-                  {member}
-                </option>
-              ))}
-            </Select>
-          </div>
+          {accessMember ? (
+            <span className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 text-[11.5px] font-semibold text-white">
+              <LockKeyhole className="size-3" />
+              {accessMember.name}
+              <span className="tabular-nums opacity-60">{filtered.length}</span>
+            </span>
+          ) : (
+            <div className="w-52">
+              <Select
+                aria-label="Filtrer par membre de l'équipe"
+                value={assignee}
+                onChange={(event) => setAssignee(event.target.value)}
+              >
+                <option value="">Toute l&apos;équipe</option>
+                {members.map((member) => (
+                  <option key={member} value={member}>
+                    {member}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
         </div>
       </div>
 
@@ -419,47 +506,58 @@ export function TasksView({ initial }: { initial: Task[] }) {
 
           <div>
             <Label htmlFor="task-assignee">Assigné à</Label>
-            <Input
-              id="task-assignee"
-              list="crm-team"
-              value={draft.assignee}
-              onChange={(event) => set("assignee", event.target.value)}
-              placeholder="Salma Idrissi"
-            />
-            <datalist id="crm-team">
-              {TEAM.map((member) => (
-                <option key={member.name} value={member.name}>
-                  {member.role}
-                </option>
-              ))}
-            </datalist>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {TEAM.map((member) => (
-                <button
-                  key={member.name}
-                  type="button"
-                  onClick={() => set("assignee", member.name)}
-                  className={cn(
-                    "rounded-full px-2.5 py-1 text-[10.5px] font-semibold ring-1 ring-inset transition",
-                    draft.assignee === member.name
-                      ? "bg-ink text-white ring-ink"
-                      : "bg-white text-ink/60 ring-ink/12 hover:border-ink/25 hover:text-ink"
-                  )}
-                  title={member.role}
-                >
-                  {member.name}
-                </button>
-              ))}
-            </div>
+            {accessMember ? (
+              <div className="flex items-center gap-2 rounded-xl border border-ink/10 bg-ink/[0.03] px-3.5 py-2.5 text-[12.5px] font-semibold text-ink">
+                <LockKeyhole className="size-3.5 text-coral" />
+                {accessMember.name}
+                <span className="ml-auto text-[11px] font-normal text-ink/45">
+                  imposé par le lien d&apos;accès
+                </span>
+              </div>
+            ) : (
+              <>
+                <Input
+                  id="task-assignee"
+                  list="crm-team"
+                  value={draft.assignee}
+                  onChange={(event) => set("assignee", event.target.value)}
+                  placeholder="Salma Idrissi"
+                />
+                <datalist id="crm-team">
+                  {TEAM.map((member) => (
+                    <option key={member.name} value={member.name}>
+                      {member.role}
+                    </option>
+                  ))}
+                </datalist>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {TEAM.map((member) => (
+                    <button
+                      key={member.name}
+                      type="button"
+                      onClick={() => set("assignee", member.name)}
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-[10.5px] font-semibold ring-1 ring-inset transition",
+                        draft.assignee === member.name
+                          ? "bg-ink text-white ring-ink"
+                          : "bg-white text-ink/60 ring-ink/12 hover:border-ink/25 hover:text-ink"
+                      )}
+                      title={member.role}
+                    >
+                      {member.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           <div>
             <Label htmlFor="task-due">Échéance</Label>
-            <Input
+            <DatePicker
               id="task-due"
-              type="date"
               value={draft.dueAt}
-              onChange={(event) => set("dueAt", event.target.value)}
+              onChange={(value) => set("dueAt", value)}
             />
           </div>
 
@@ -482,6 +580,44 @@ export function TasksView({ initial }: { initial: Task[] }) {
             </Button>
           </div>
         </form>
+      </Dialog>
+
+      <Dialog
+        open={accessOpen}
+        onClose={() => setAccessOpen(false)}
+        title="Accès par tâches"
+        description="Chaque lien ouvre la page Tâches limitée aux tâches de la personne. Sans lien, la direction voit toute l'équipe."
+      >
+        <div className="space-y-2">
+          {TEAM.map((member) => {
+            const count = tasks.items.filter(
+              (task) => (task.assignee ?? "").toLowerCase() === member.name.toLowerCase()
+            ).length;
+            return (
+              <div
+                key={member.name}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-white px-3 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-ink">{member.name}</p>
+                  <p className="truncate text-[11px] text-muted">
+                    {member.role} · {count} tâche{count > 1 ? "s" : ""} ·
+                    <span className="text-ink/40"> /admin/rh?access={slugify(member.name)}</span>
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => copyAccessLink(member.name)}>
+                  <Copy className="size-3.5" />
+                  {copied === member.name ? "Copié" : "Copier le lien"}
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-[11px] leading-relaxed text-ink/45">
+          Le paramètre <code className="rounded bg-ink/5 px-1 py-0.5">access</code> verrouille la
+          vue sur une personne : compteurs, colonnes par pôle et création de tâche. Le bouton
+          « Voir toute l&apos;équipe » retire le paramètre.
+        </p>
       </Dialog>
     </>
   );

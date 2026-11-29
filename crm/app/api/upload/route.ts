@@ -13,6 +13,12 @@ const ALLOWED = new Set([
   "image/avif",
   "image/gif",
   "image/svg+xml",
+  /* papeterie : formulaires et modèles déposés dans la bibliothèque */
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ]);
 
 /** Où partent les fichiers (Hostinger ou local) — sans jamais exposer le mot de passe. */
@@ -40,7 +46,7 @@ export async function POST(request: NextRequest) {
     }
     if (!ALLOWED.has(file.type)) {
       return NextResponse.json(
-        { error: "Format non pris en charge (JPG, PNG, WebP, AVIF, GIF ou SVG)." },
+        { error: "Format non pris en charge (images, PDF, Word ou Excel)." },
         { status: 415 }
       );
     }

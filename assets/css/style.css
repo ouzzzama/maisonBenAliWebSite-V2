@@ -4493,17 +4493,17 @@ h1 *, h2 *, h3 *, h4 *, h5 *, h6 * {
   grid-template-columns: minmax(0, 1fr) 56px;
   gap: 0;
   padding: 14px;
-  background: #ffffff;
-  border: 1px solid rgba(12, 33, 54, 0.05);
+  background: linear-gradient(158deg, #f4574b 0%, #ef453b 52%, #e3382e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 32px;
-  box-shadow: 0 26px 54px -40px rgba(12, 33, 54, 0.45);
+  box-shadow: 0 26px 54px -40px rgba(232, 67, 43, 0.55);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.4s ease, border-color 0.4s ease;
 }
 
 .featured-triad-col .triad-card {
-  background: linear-gradient(158deg, #f4574b 0%, #ef453b 52%, #e3382e 100%);
-  border: 0;
+  background: linear-gradient(158deg, #16304c 0%, #0c2136 54%, #081a2b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 22px;
   padding: 28px 24px 30px;
   display: flex;
@@ -4511,13 +4511,13 @@ h1 *, h2 *, h3 *, h4 *, h5 *, h6 * {
   justify-content: flex-start;
   gap: 14px;
   min-height: 100%;
-  box-shadow: 0 18px 34px -26px rgba(232, 67, 43, 0.6);
+  box-shadow: 0 18px 34px -26px rgba(4, 14, 26, 0.75);
 }
 
 .featured-triad-col:hover {
   transform: translateY(-5px);
-  border-color: rgba(239, 69, 59, 0.18);
-  box-shadow: 0 38px 64px -38px rgba(12, 33, 54, 0.55);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 38px 64px -38px rgba(232, 67, 43, 0.6);
 }
 
 /* right gutter: icon pinned top, step number pinned bottom */
@@ -4537,20 +4537,20 @@ h1 *, h2 *, h3 *, h4 *, h5 *, h6 * {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(239, 69, 59, 0.1);
-  border: 1px solid rgba(239, 69, 59, 0.16);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   font-size: 18px;
   line-height: 1;
-  color: #ef453b;
+  color: #ffffff;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }
 
 .featured-triad-col:hover .triad-icon-wrap {
   transform: translateY(-2px);
-  background: #ef453b;
-  border-color: #ef453b;
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #e83f2a;
 }
 
 .triad-title {
@@ -4581,12 +4581,12 @@ h1 *, h2 *, h3 *, h4 *, h5 *, h6 * {
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.06em;
-  color: rgba(18, 43, 67, 0.45);
+  color: rgba(255, 255, 255, 0.85);
   transition: color 0.35s ease;
 }
 
 .featured-triad-col:hover .triad-index {
-  color: #ef453b;
+  color: #ffffff;
 }
 
 /* Responsive Breakpoints */
@@ -12760,8 +12760,8 @@ footer.main-footer.footer-minimalist {
   margin-bottom: 70px !important;
   padding: 32px 32px 36px !important;
   border-radius: 30px !important;
-  background: linear-gradient(150deg, #12243f 0%, #0d1b32 55%, #0a1425 100%) !important;
-  box-shadow: 0 30px 70px rgba(8, 20, 38, 0.26) !important;
+  background: linear-gradient(118deg, #f7e4a2 0%, #e6c46d 26%, #d8b054 48%, #b98632 72%, #9c6d20 100%) !important;
+  box-shadow: 0 30px 70px rgba(124, 88, 24, 0.34) !important;
 }
 
 .prop-cat-explorer-head {
@@ -12775,7 +12775,7 @@ footer.main-footer.footer-minimalist {
 
 .prop-cat-title {
   margin: 0 !important;
-  color: #ffffff !important;
+  color: #17120a !important;
   font-family: 'Cal Sans', sans-serif !important;
   font-size: clamp(22px, 1.9vw, 30px) !important;
   font-weight: 700 !important;
@@ -12786,9 +12786,9 @@ footer.main-footer.footer-minimalist {
 .prop-cat-all {
   padding: 9px 20px !important;
   border-radius: 30px !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border: 1px solid rgba(23, 18, 10, 0.3) !important;
   background: transparent !important;
-  color: rgba(255, 255, 255, 0.72) !important;
+  color: rgba(23, 18, 10, 0.78) !important;
   font-family: 'Cal Sans', sans-serif !important;
   font-size: 13.5px !important;
   font-weight: 600 !important;
@@ -12797,14 +12797,14 @@ footer.main-footer.footer-minimalist {
 }
 
 .prop-cat-all:hover {
-  border-color: #ffffff !important;
-  color: #ffffff !important;
+  border-color: #17120a !important;
+  color: #17120a !important;
 }
 
 .prop-cat-all.active {
-  background: #ffffff !important;
-  border-color: #ffffff !important;
-  color: #e83f2a !important;
+  background: #17120a !important;
+  border-color: #17120a !important;
+  color: #f7e4a2 !important;
 }
 
 .prop-cat-grid {
@@ -12822,9 +12822,9 @@ footer.main-footer.footer-minimalist {
   min-height: 116px !important;
   padding: 20px 10px 16px !important;
   border-radius: 16px !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  background: rgba(255, 255, 255, 0.045) !important;
-  color: #ffffff !important;
+  border: 1px solid rgba(23, 18, 10, 0.16) !important;
+  background: rgba(255, 255, 255, 0.4) !important;
+  color: #17120a !important;
   font-family: 'Cal Sans', sans-serif !important;
   cursor: pointer !important;
   transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease,
@@ -12834,8 +12834,8 @@ footer.main-footer.footer-minimalist {
 .prop-cat-card i {
   font-size: 26px !important;
   line-height: 1 !important;
-  color: #ffffff !important;
-  opacity: 0.9 !important;
+  color: #17120a !important;
+  opacity: 0.85 !important;
 }
 
 .prop-cat-card span {
@@ -12846,20 +12846,20 @@ footer.main-footer.footer-minimalist {
 }
 
 .prop-cat-card:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.32) !important;
+  background: rgba(255, 255, 255, 0.62) !important;
+  border-color: rgba(23, 18, 10, 0.32) !important;
   transform: translateY(-4px) !important;
 }
 
 .prop-cat-card.active {
-  background: #ffffff !important;
-  border-color: #ffffff !important;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.26) !important;
+  background: #17120a !important;
+  border-color: #17120a !important;
+  box-shadow: 0 16px 34px rgba(60, 40, 8, 0.34) !important;
 }
 
 .prop-cat-card.active i,
 .prop-cat-card.active span {
-  color: #e83f2a !important;
+  color: #f7e4a2 !important;
   opacity: 1 !important;
 }
 
@@ -13034,3 +13034,184 @@ footer.main-footer.footer-minimalist {
     font-size: 11px;
   }
 }
+
+/* ==========================================================================
+   SERVICES « FLIP » — FACE ARRIÈRE : COMPOSITION PLUS HABITÉE
+   Le texte s'arrêtait au milieu de la carte, laissant un grand vide au-dessus
+   du bouton rond. Une ligne de pied relie désormais le bouton à l'intitulé.
+   ========================================================================== */
+.flip-card-back {
+  padding: 34px 32px 30px !important;
+  justify-content: flex-start !important;
+}
+
+.flip-card-back .title-wrap {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 18px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+.flip-card-back .title-wrap h4 a {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.flip-card-back p {
+  font-size: 14px !important;
+  line-height: 1.62 !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  text-wrap: pretty;
+}
+
+.flip-card-foot {
+  margin-top: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  min-height: 52px !important;
+  /* réserve la place du bouton rond, calé en bas à droite */
+  padding-right: 74px !important;
+}
+
+.flip-card-cta {
+  min-width: 0 !important;
+  line-height: 1.3 !important;
+}
+
+.flip-card-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.flip-card-cta::before {
+  content: "" !important;
+  display: block !important;
+  width: 26px !important;
+  height: 1px !important;
+  background: currentColor !important;
+  opacity: 0.55 !important;
+}
+
+/* Bouton d'action : plus grand, cerclé, avec une vraie réaction au survol */
+.flip-card-back .icon-btn {
+  width: 52px !important;
+  height: 52px !important;
+  bottom: 28px !important;
+  right: 28px !important;
+  font-size: 16px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.46) !important;
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.85) !important;
+}
+
+.flip-card-back .icon-btn:hover {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #0c2136 !important;
+  transform: translateY(-2px) scale(1.06) !important;
+  box-shadow: 0 18px 32px -16px rgba(0, 0, 0, 0.6) !important;
+}
+
+.flip-card-front .front-icon-btn {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Numéro du service en filigrane : remplit le vide du verso sans alourdir */
+.flip-card-back::before {
+  content: "" !important;
+  position: absolute !important;
+  right: 24px !important;
+  bottom: 96px !important;
+  font-family: var(--heading-font) !important;
+  font-size: 92px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.05em !important;
+  color: rgba(255, 255, 255, 0.08) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+.step-card-01 .flip-card-back::before { content: "01" !important; }
+.step-card-02 .flip-card-back::before { content: "02" !important; }
+.step-card-03 .flip-card-back::before { content: "03" !important; }
+.step-card-04 .flip-card-back::before { content: "04" !important; }
+
+/* Le titre garde son bouton en position absolue : on ne le positionne pas,
+   sinon il deviendrait la référence du bouton. */
+.flip-card-back p,
+.flip-card-foot {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* Cartes projets : accents orange (épingle, catégorie, bouton flèche).
+   En clair, l'orange est plus profond sur le texte pour rester lisible sur
+   la carte blanche ; le bouton garde l'orange vif avec sa flèche blanche. */
+.renvia-project-item.style-one .project-content .project-meta span a,
+.renvia-project_one .renvia-project-item.style-one .project-content .project-meta span a,
+.renvia-project-item.style-one .project-content .project-meta span i,
+.renvia-project_one .renvia-project-item.style-one .project-content .project-meta span i {
+  color: #c2410c !important;
+}
+
+.renvia-project-item.style-one .project-content .title a:hover,
+.renvia-project_one .renvia-project-item.style-one .project-content .title a:hover {
+  color: #c2410c !important;
+}
+
+.renvia-project-item.style-one .project-thumbnail .icon-btn,
+.renvia-project_one .renvia-project-item.style-one .project-thumbnail .icon-btn {
+  background-color: #f4722b !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(244, 114, 43, 0.4) !important;
+}
+
+.renvia-project-item.style-one .project-thumbnail .icon-btn:hover,
+.renvia-project_one .renvia-project-item.style-one .project-thumbnail .icon-btn:hover {
+  background-color: #ffffff !important;
+  color: #f4722b !important;
+}
+
+/* ==========================================================================
+   MODE CLAIR — SYSTÈME DE BOUTONS ORANGE (AUCUN DORÉ)
+   Le doré n'existe que sous html[data-theme="dark"]. Par sécurité, les jetons
+   dorés sont ramenés à l'orange dès qu'on n'est pas en sombre, et les CTA
+   principaux reprennent le dégradé orange de la marque.
+   ========================================================================== */
+html:not([data-theme="dark"]) {
+  --mb-gold-1: #ffb27a;
+  --mb-gold-2: #f4722b;
+  --mb-gold-3: #d9541d;
+  --mb-gold-gradient: linear-gradient(118deg, #ff8a2b 0%, #f2632f 48%, #e8432b 100%);
+  --mb-gold-glow: rgba(232, 67, 43, 0.45);
+}
+
+html:not([data-theme="dark"]) :is(.theme-btn.style-one, .hero-btn-primary.btn-coral) {
+  background: linear-gradient(118deg, #ff8a2b 0%, #f2632f 48%, #e8432b 100%) !important;
+  background-size: 100% 100% !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow:
+    0 10px 24px -14px rgba(232, 67, 43, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+  animation: none !important;
+}
+
+html:not([data-theme="dark"]) :is(.theme-btn.style-one, .hero-btn-primary.btn-coral):hover {
+  background: linear-gradient(118deg, #ff9a45 0%, #f4722b 48%, #e8432b 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+

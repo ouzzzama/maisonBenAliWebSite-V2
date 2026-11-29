@@ -74,14 +74,14 @@ html.mb-theme-anim [class*="widget"] {
    ========================================================================== */
 
 html[data-theme="dark"] #smooth-wrapper,
-html[data-theme="dark"] :is(#smooth-content, body),
+html[data-theme="dark"] :where(#smooth-content, body),
 html[data-theme="dark"] main {
   background-color: var(--mb-bg);
 }
 
 /* Toutes les bandes claires deviennent le fond anthracite.
    Les blocs de marque (navy, corail, vert foncé) gardent leur couleur. */
-html[data-theme="dark"] :is(#smooth-content, body) main section:not([class*="bg-navy"]):not([class*="-navy"]):not([class*="bg-coral"]):not([class*="-coral"]):not(.dark-bg) {
+html[data-theme="dark"] :where(#smooth-content, body) main section:not([class*="bg-navy"]):not([class*="-navy"]):not([class*="bg-coral"]):not([class*="-coral"]):not(.dark-bg) {
   background-color: var(--mb-bg) !important;
   color: var(--mb-text-soft);
 }
@@ -114,42 +114,42 @@ html[data-theme="dark"] .curve-bottom {
    2. EN-TÊTE ET NAVIGATION
    ========================================================================== */
 
-html[data-theme="dark"] .header-area,
-html[data-theme="dark"] .header-area .header-navigation,
-html[data-theme="dark"] .header-one .header-navigation,
-html[data-theme="dark"] .header-navigation,
-html[data-theme="dark"] .sticky.header-one,
-html[data-theme="dark"] .sticky.header-three,
-html[data-theme="dark"] .sticky {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-area,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-area .header-navigation,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-one .header-navigation,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-navigation,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .sticky.header-one,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .sticky.header-three,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .sticky {
   background-color: rgba(20, 22, 26, 0.94) !important;
   border-color: var(--mb-line);
   backdrop-filter: saturate(140%) blur(14px);
 }
 
-html[data-theme="dark"] .header-navigation .main-menu ul > li > a {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-navigation .main-menu ul > li > a {
   color: var(--mb-text-soft);
 }
 
-html[data-theme="dark"] .header-navigation .main-menu ul > li > a:hover,
-html[data-theme="dark"] .header-navigation .main-menu ul > li.active > a {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-navigation .main-menu ul > li > a:hover,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-navigation .main-menu ul > li.active > a {
   color: var(--mb-text);
 }
 
-html[data-theme="dark"] .header-navigation .main-menu ul > li > .sub-menu,
-html[data-theme="dark"] .theme-nav-menu,
-html[data-theme="dark"] .offcanvas,
-html[data-theme="dark"] .mobile-menu {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-navigation .main-menu ul > li > .sub-menu,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .theme-nav-menu,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .offcanvas,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mobile-menu {
   background-color: var(--mb-surface);
   border-color: var(--mb-line);
 }
 
-html[data-theme="dark"] .header-navigation .main-menu ul > li .sub-menu li a {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-navigation .main-menu ul > li .sub-menu li a {
   color: var(--mb-text-soft);
 }
 
 /* Logo : la version blanche reste blanche, un halo la détache du fond. */
-html[data-theme="dark"] .site-branding .brand-logo img,
-html[data-theme="dark"] .brand-logo img {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .site-branding .brand-logo img,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .brand-logo img {
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55));
 }
 
@@ -157,13 +157,19 @@ html[data-theme="dark"] .brand-logo img {
    3. BOUTONS — DÉGRADÉ DORÉ + BALAYAGES DE LIGNES PLUMEUSES
    ========================================================================== */
 
-/* Les CTA deviennent le dégradé doré à trois teintes, dans les deux thèmes. */
-.theme-btn.style-one,
-.announce-cta,
-.benali-btn-primary,
-.hero-btn-primary.btn-coral,
-.hero-btn-primary.btn-navy,
-.scroll-top-pill {
+/* En mode clair, l'élément <html> n'a pas d'attribut data-theme : aucune règle
+   de ce fichier ne s'applique et les CTA gardent les couleurs du thème.
+   Le doré ci-dessous est donc strictement réservé au mode sombre. */
+
+/* Les CTA deviennent le dégradé doré à trois teintes, uniquement en sombre. */
+html[data-theme="dark"] :is(
+  .theme-btn.style-one,
+  .announce-cta,
+  .benali-btn-primary,
+  .hero-btn-primary.btn-coral,
+  .hero-btn-primary.btn-navy,
+  .scroll-top-pill
+) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -175,6 +181,7 @@ html[data-theme="dark"] .brand-logo img {
   box-shadow:
     0 10px 26px -14px var(--mb-gold-glow),
     inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+  /* Sans mouvement demandé par le système : aucune animation de fond. */
   animation: mb-gold-flow 11s ease-in-out infinite;
   transition:
     transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
@@ -182,20 +189,24 @@ html[data-theme="dark"] .brand-logo img {
     background-position 1.1s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.theme-btn.style-one i,
-.announce-cta i,
-.benali-btn-primary i,
-.hero-btn-primary.btn-navy i,
-.scroll-top-pill i {
+html[data-theme="dark"] :is(
+  .theme-btn.style-one,
+  .announce-cta,
+  .benali-btn-primary,
+  .hero-btn-primary.btn-navy,
+  .scroll-top-pill
+) i {
   color: inherit;
 }
 
 /* Balayage large et doux (lumière qui glisse) */
-.theme-btn.style-one::before,
-.announce-cta::before,
-.benali-btn-primary::before,
-.hero-btn-primary.btn-navy::before,
-.scroll-top-pill::before {
+html[data-theme="dark"] :is(
+  .theme-btn.style-one,
+  .announce-cta,
+  .benali-btn-primary,
+  .hero-btn-primary.btn-navy,
+  .scroll-top-pill
+)::before {
   content: "";
   position: absolute;
   inset: -60% -70%;
@@ -215,11 +226,13 @@ html[data-theme="dark"] .brand-logo img {
 }
 
 /* Filet de lumière net, plumeux aux extrémités */
-.theme-btn.style-one::after,
-.announce-cta::after,
-.benali-btn-primary::after,
-.hero-btn-primary.btn-navy::after,
-.scroll-top-pill::after {
+html[data-theme="dark"] :is(
+  .theme-btn.style-one,
+  .announce-cta,
+  .benali-btn-primary,
+  .hero-btn-primary.btn-navy,
+  .scroll-top-pill
+)::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -241,11 +254,13 @@ html[data-theme="dark"] .brand-logo img {
   animation: mb-line-sweep 7.4s ease-in-out infinite;
 }
 
-.theme-btn.style-one:hover,
-.announce-cta:hover,
-.benali-btn-primary:hover,
-.hero-btn-primary.btn-navy:hover,
-.scroll-top-pill:hover {
+html[data-theme="dark"] :is(
+  .theme-btn.style-one,
+  .announce-cta,
+  .benali-btn-primary,
+  .hero-btn-primary.btn-navy,
+  .scroll-top-pill
+):hover {
   background-position: 100% 50%;
   color: #17120a !important;
   transform: translateY(-2px);
@@ -256,7 +271,7 @@ html[data-theme="dark"] .brand-logo img {
 }
 
 /* Le CTA du hero porte le même balayage de lumière. */
-.hero-btn-primary.btn-coral::after {
+html[data-theme="dark"] .hero-btn-primary.btn-coral::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -278,11 +293,13 @@ html[data-theme="dark"] .brand-logo img {
   animation: mb-line-sweep 7.8s ease-in-out infinite;
 }
 
-.theme-btn.style-one:hover::after,
-.announce-cta:hover::after,
-.benali-btn-primary:hover::after,
-.hero-btn-primary.btn-navy:hover::after,
-.scroll-top-pill:hover::after {
+html[data-theme="dark"] :is(
+  .theme-btn.style-one,
+  .announce-cta,
+  .benali-btn-primary,
+  .hero-btn-primary.btn-navy,
+  .scroll-top-pill
+):hover::after {
   animation-duration: 1.6s;
 }
 
@@ -349,7 +366,7 @@ html[data-theme="dark"] :where(.theme-btn.style-two, .theme-btn.style-three, .th
    4. CARTES, PANNEAUX ET BLOCS
    ========================================================================== */
 
-html[data-theme="dark"] :is(#smooth-content, body) :is(
+html[data-theme="dark"] :where(#smooth-content, body) :is(
   .renvia-blog-post-item,
   .post-content,
   .post-thumbnail,
@@ -359,8 +376,6 @@ html[data-theme="dark"] :is(#smooth-content, body) :is(
   .benali-step,
   .benali-cars-road-frame,
   .featured-arch-card,
-  .luxury-card-specs-bar,
-  .spec-item,
   .renvia-info-item,
   .blog-item,
   .blog-card,
@@ -378,7 +393,10 @@ html[data-theme="dark"] :is(#smooth-content, body) :is(
   .counter-item,
   .card,
   .card-inner,
-  [class*="-card"]:not(.hero-banner-card):not(.triad-card):not(.footer-brand-box),
+  /* les cartes « luxury » (biens) sont déjà sombres : photo plein cadre, voile
+     et texte blanc. Leurs sous-éléments portent « -card » dans leur classe et
+     se faisaient repeindre en panneaux opaques — on les laisse intactes. */
+  [class*="-card"]:not(.hero-banner-card):not(.triad-card):not(.footer-brand-box):not([class*="badge"]):not([class*="flip-card"]):not([class*="luxury-"]):not(.luxury-product-card):not(.prop-cat-card),
   [class*="-frame"],
   [class*="-panel"],
   .post-thumbnail
@@ -388,21 +406,20 @@ html[data-theme="dark"] :is(#smooth-content, body) :is(
   box-shadow: 0 24px 50px -42px rgba(0, 0, 0, 0.9);
 }
 
-html[data-theme="dark"] :is(#smooth-content, body) :is(.post-thumbnail) {
+html[data-theme="dark"] :where(#smooth-content, body) :is(.post-thumbnail) {
   background-color: var(--mb-surface-2) !important;
 }
 
-html[data-theme="dark"] :is(#smooth-content, body) :is(.post-content, .sidebar-widget, .widget) {
+html[data-theme="dark"] :where(#smooth-content, body) :is(.post-content, .sidebar-widget, .widget) {
   background-color: var(--mb-surface-2) !important;
 }
 
-html[data-theme="dark"] :is(#smooth-content, body) :is(
+html[data-theme="dark"] :where(#smooth-content, body) :is(
   .renvia-blog-post-item,
   .renvia-project-item,
   .featured-triad-col,
   .benali-step,
   .benali-cars-road-frame,
-  .spec-item,
   .featured-arch-card
 ) {
   border: 1px solid var(--mb-line);
@@ -466,12 +483,12 @@ html[data-theme="dark"] .prop-deal-count {
    5. TYPOGRAPHIE
    ========================================================================== */
 
-html[data-theme="dark"] :is(#smooth-content, body) :is(h1, h2, h3, h4, h5, h6),
-html[data-theme="dark"] :is(#smooth-content, body) :is(.benali-step__title, .post-title, .project-title) {
+html[data-theme="dark"] :where(#smooth-content, body) :is(h1, h2, h3, h4, h5, h6),
+html[data-theme="dark"] :where(#smooth-content, body) :is(.benali-step__title, .post-title, .project-title) {
   color: var(--mb-text);
 }
 
-html[data-theme="dark"] :is(#smooth-content, body) :is(p, li, small, strong, em, b, dd, dt, blockquote, figcaption, .benali-step__text) {
+html[data-theme="dark"] :where(#smooth-content, body) :is(p, li, small, strong, em, b, dd, dt, blockquote, figcaption, .benali-step__text) {
   color: var(--mb-text-soft);
 }
 
@@ -678,23 +695,23 @@ html[data-theme="dark"] .offcanvas__overlay {
   transform: rotate(0deg) scale(1);
 }
 
-html[data-theme="dark"] .mb-theme-toggle {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-theme-toggle {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--mb-line-strong);
   color: var(--mb-gold-1);
 }
 
-html[data-theme="dark"] .mb-theme-toggle:hover {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-theme-toggle:hover {
   border-color: rgba(216, 176, 84, 0.7);
   background: rgba(216, 176, 84, 0.12);
 }
 
-html[data-theme="dark"] .mb-theme-toggle__icon--moon {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-theme-toggle__icon--moon {
   opacity: 1;
   transform: rotate(0deg) scale(1);
 }
 
-html[data-theme="dark"] .mb-theme-toggle__icon--sun {
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-theme-toggle__icon--sun {
   opacity: 0;
   transform: rotate(60deg) scale(0.6);
 }
@@ -869,11 +886,14 @@ html[data-theme="dark"] :is(.mb-map-card__cta, .mb-map-card__cta--book) {
    On repasse le texte en clair, sauf dans les CTA dorés.
    ========================================================================== */
 
-html[data-theme="dark"] :is(#smooth-content, body) :is(h1, h2, h3, h4, h5, h6, .title, .bento-card-title):not(.theme-btn *):not(.announce-cta *):not(.hero-btn-primary *):not(.benali-btn-primary *):not(.scroll-top-pill *) {
+/* Couleurs de texte par défaut. Le `:where()` annule la spécificité du
+   conteneur : ces règles restent donc à (0,2,0) et les composants (cartes,
+   blocs coral, badges), déclarés plus bas, peuvent les reprendre. */
+html[data-theme="dark"] :where(#smooth-content, body) :is(h1, h2, h3, h4, h5, h6, .title, .bento-card-title):not(:where(.theme-btn *)):not(:where(.announce-cta *)):not(:where(.hero-btn-primary *)):not(:where(.benali-btn-primary *)):not(:where(.scroll-top-pill *)) {
   color: var(--mb-text) !important;
 }
 
-html[data-theme="dark"] :is(#smooth-content, body) :is(p, li, small, em, strong, blockquote, figcaption, .bento-card-desc, .lead-bio, .founder-info-role, .founder-info-bio, .founder-info-bio p):not(.theme-btn *):not(.announce-cta *):not(.hero-btn-primary *):not(.benali-btn-primary *):not(.scroll-top-pill *) {
+html[data-theme="dark"] :where(#smooth-content, body) :is(p, li, small, em, strong, blockquote, figcaption, .bento-card-desc, .lead-bio, .founder-info-role, .founder-info-bio, .founder-info-bio p):not(:where(.theme-btn *)):not(:where(.announce-cta *)):not(:where(.hero-btn-primary *)):not(:where(.benali-btn-primary *)):not(:where(.scroll-top-pill *)) {
   color: var(--mb-text-soft) !important;
 }
 
@@ -1040,4 +1060,966 @@ html[data-theme="dark"] .custom-dropdown-menu {
   background-color: var(--mb-surface-2) !important;
   border: 1px solid var(--mb-line) !important;
   box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* ==========================================================================
+   9. LISIBILITÉ DES CARTES ET ACCENTS DORÉS (mode sombre uniquement)
+
+   Le thème d'origine colore les titres de cartes en encre foncée et les
+   étiquettes en coral : sur les surfaces anthracite, ces teintes tombent sous
+   le seuil de contraste. On les remonte ici, sans toucher au mode clair.
+   ========================================================================== */
+
+/* Titres et liens des cartes : encre claire. */
+html[data-theme="dark"] :is(
+  .renvia-project-item,
+  .project-item,
+  .renvia-blog-post-item,
+  .blog-item,
+  .blog-card,
+  .service-item,
+  .team-item,
+  .pricing-item,
+  .featured-triad-col,
+  .editorial-card-frame
+) :is(h1, h2, h3, h4, h5, h6, .title, .post-title, .service-title, .team-name) {
+  color: var(--mb-text) !important;
+}
+
+html[data-theme="dark"] :is(
+  .renvia-project-item,
+  .project-item,
+  .renvia-blog-post-item,
+  .blog-item,
+  .blog-card,
+  .service-item,
+  .featured-triad-col,
+  .editorial-card-frame
+) :is(.title, .post-title, .service-title) a {
+  color: var(--mb-text) !important;
+}
+
+html[data-theme="dark"] :is(
+  .renvia-project-item,
+  .project-item,
+  .renvia-blog-post-item,
+  .blog-item,
+  .blog-card,
+  .service-item,
+  .team-item,
+  .featured-triad-col
+) :is(.title, .post-title, .service-title) a:hover {
+  color: var(--mb-gold-1) !important;
+}
+
+/* Métadonnées (lieu, date, catégorie) : gris moyen lisible. */
+html[data-theme="dark"] :is(
+  .project-meta,
+  .post-meta,
+  .blog-meta,
+  .entry-meta,
+  .meta,
+  .project-location
+) :is(span, a, div, time, i) {
+  color: var(--mb-muted) !important;
+}
+
+html[data-theme="dark"] .location {
+  color: var(--mb-muted) !important;
+}
+
+/* Étiquettes d'accent : le doré remplace le coral, trop sombre sur anthracite. */
+html[data-theme="dark"] :is(
+  .sub-title,
+  .section-subtitle,
+  .eyebrow,
+  .pretitle,
+  .category-badge,
+  .project-tag,
+  .post-category,
+  .tag
+) {
+  color: var(--mb-gold-2) !important;
+}
+
+html[data-theme="dark"] :is(.read-more, .mb-blog-readmore, .link-arrow, .text-link) {
+  color: var(--mb-gold-1) !important;
+}
+
+html[data-theme="dark"] :is(.read-more, .mb-blog-readmore, .link-arrow, .text-link):hover {
+  color: #fff3cd !important;
+}
+
+/* Sur les blocs coral du hero, le texte gris du thème devient illisible. */
+html[data-theme="dark"] :is(.hero-feature-block, .block-coral, .bg-coral, [class*="block-coral"])
+  :is(.block-desc, .block-title, p, span) {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+html[data-theme="dark"] :is(.hero-feature-block, .block-coral, .bg-coral, [class*="block-coral"])
+  :is(.block-badge, .block-action) {
+  color: #ffffff !important;
+}
+
+/* Anneau de focus doré, visible sur toutes les surfaces sombres. */
+html[data-theme="dark"] :is(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--mb-gold-2);
+  outline-offset: 3px;
+}
+
+/* Liens du corps de texte : dorés au survol, comme le reste des accents. */
+html[data-theme="dark"] :is(p, li, .text-block) a:hover {
+  color: var(--mb-gold-1);
+}
+
+/* Séparateurs et filets : un filet doré très discret sur les blocs clés. */
+html[data-theme="dark"] :is(.benali-step, .spec-item, .featured-triad-col) {
+  border-color: rgba(216, 176, 84, 0.18);
+}
+
+/* --- Corrections ciblées : le thème d'origine impose ces couleurs avec des
+   sélecteurs très spécifiques et `!important`. Il faut donc la même chaîne de
+   classes, précédée du thème, pour reprendre la main. --------------------- */
+
+/* Cartes projets (accueil) : titre en encre claire, lieu lisible. */
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .title,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .title,
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .title a,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .title a {
+  color: var(--mb-text) !important;
+}
+
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .title a:hover,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .title a:hover {
+  color: var(--mb-gold-1) !important;
+}
+
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .project-meta span,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .project-meta span,
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .project-meta span.location,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .project-meta span.location {
+  color: var(--mb-muted) !important;
+}
+
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .project-meta span i,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .project-meta span i {
+  color: var(--mb-gold-2) !important;
+}
+
+/* Sur-titres coral : dorés en sombre, même sur les sections colorées. */
+html[data-theme="dark"] .renvia-project_one .section-title .sub-title,
+html[data-theme="dark"] .section-title .sub-title,
+html[data-theme="dark"] .text-white .sub-title {
+  color: var(--mb-gold-2) !important;
+}
+
+/* Texte des blocs coral du hero : blanc plein, sans opacité résiduelle. */
+html[data-theme="dark"] .hero-feature-block .block-desc,
+html[data-theme="dark"] .hero-feature-block .block-title {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Accents coral sur fonds sombres : le doré prend le relais. */
+html[data-theme="dark"] .hero-banner-card .banner-title .accent-coral,
+html[data-theme="dark"] :is(.accent-coral, [class*="text-coral"]) {
+  color: var(--mb-gold-1) !important;
+}
+
+/* « Voir tous les articles » posé sur un bloc coral : blanc, pas doré. */
+html[data-theme="dark"] :is(.bg-coral, [class*="block-coral"], .blog-cta, .cta-coral) .mb-blog-readmore {
+  color: #ffffff !important;
+}
+
+/* Pastilles de catégorie : coral plus profond pour garder le blanc lisible. */
+html[data-theme="dark"] .category-badge {
+  background-color: #b8392b !important;
+  color: #ffffff !important;
+}
+
+/* Sections courbes : le thème force un fond blanc avec une chaîne de :not()
+   très spécifique — on reprend la même, précédée du thème sombre. */
+html[data-theme="dark"] .curve-bottom:not(.gray-bg):not(.dark-bg):not(.renvia-project_one):not(.page-hero):not(.hero-orange):not(.ecosystem-hero):not(.properties-showcase-section) {
+  background-color: var(--mb-bg) !important;
+}
+
+/* Descriptions des cartes projets : gris ardoise illisible sur anthracite. */
+html[data-theme="dark"] .renvia-project-item.style-one .project-content p,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content p {
+  color: var(--mb-text-soft) !important;
+}
+
+/* Lien « Voir tous les articles » : c'est une pastille coral, texte blanc. */
+html[data-theme="dark"] .mb-blog-readmore {
+  color: #ffffff !important;
+  background-color: #c9352a !important;
+}
+
+html[data-theme="dark"] .mb-blog-readmore:hover {
+  background-color: #b32f25 !important;
+  color: #ffffff !important;
+}
+
+/* Blocs coral et pastilles : un coral légèrement plus profond en sombre pour
+   que le texte blanc dépasse le seuil AA (4,5:1) au lieu de frôler 4:1. */
+html[data-theme="dark"] .hero-feature-block.block-coral,
+html[data-theme="dark"] .bg-coral,
+html[data-theme="dark"] [class*="block-coral"] {
+  background-color: var(--mb-surface) !important;
+}
+
+html[data-theme="dark"] .renvia-blog-sec .renvia-blog-post-item .category-badge,
+html[data-theme="dark"] .renvia-blog-sec .renvia-blog-post-item:hover .category-badge {
+  background-color: #b8392b !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+/* Pastilles « Prime Pick / Exclusive » posées sur les photos : le sélecteur
+   générique [class*="-card"] les prenait pour des cartes. On les garde claires. */
+html[data-theme="dark"] :is(.luxury-card-pill-badge, .badge-white) {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #122b43 !important;
+  border-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Page Benali Cars : le hero passe en anthracite, ses boutons doivent suivre. */
+html[data-theme="dark"] :is(.cars-hero, .cars-cta, .cars-actions) .cars-btn--ghost {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+html[data-theme="dark"] :is(.cars-hero, .cars-cta, .cars-actions) .cars-btn--ghost:hover {
+  background-color: #ffffff !important;
+  color: #122b43 !important;
+  border-color: #ffffff !important;
+}
+
+/* CTA coral de la page voitures : coral plus profond pour le texte blanc. */
+html[data-theme="dark"] .cars-btn {
+  background-color: #d6392c !important;
+}
+
+html[data-theme="dark"] .cars-btn:hover {
+  background-color: #bf3126 !important;
+}
+
+html[data-theme="dark"] .cars-cta .cars-btn {
+  background-color: #ffffff !important;
+  color: #b8392b !important;
+}
+
+html[data-theme="dark"] .cars-cta .cars-btn--ghost {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+/* Cartes de contact : téléphone, e-mail et adresse étaient en encre foncée
+   sur le fond anthracite. */
+html[data-theme="dark"] .contact-info-card :is(a, p, span, strong, h4, h5) {
+  color: var(--mb-text-soft) !important;
+}
+
+html[data-theme="dark"] .contact-info-card :is(a:hover, a:focus-visible) {
+  color: var(--mb-gold-1) !important;
+}
+
+html[data-theme="dark"] .contact-info-card .contact-info-title,
+html[data-theme="dark"] .contact-info-card h4 {
+  color: var(--mb-text) !important;
+}
+
+html[data-theme="dark"] .contact-info-link {
+  color: var(--mb-gold-2) !important;
+}
+
+html[data-theme="dark"] .contact-info-link:hover {
+  color: var(--mb-gold-1) !important;
+}
+
+/* Chromium : un backdrop-filter posé sur l'en-tête refloute ses propres
+   enfants — logo et CTA apparaissaient voilés dès que le voile flouté du bas
+   d'écran est présent (largeurs < 1200 px). Le bandeau est déjà opaque à 94 %,
+   on retire donc le filtre du conteneur : le logo redevient net comme en clair. */
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-area {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Triade « Emplacements / Architecture / Rentabilité » : les couleurs sont
+   inversées — cadre coral à l'extérieur, carte navy à l'intérieur. */
+html[data-theme="dark"] .featured-triad-col {
+  background: linear-gradient(158deg, #f4574b 0%, #ef453b 52%, #e3382e 100%) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 26px 54px -40px rgba(232, 67, 43, 0.55) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-card {
+  background: linear-gradient(158deg, #16304c 0%, #0c2136 54%, #081a2b 100%) !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-desc {
+  color: rgba(255, 255, 255, 0.88) !important;
+  border-top-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-icon-wrap {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .featured-triad-col:hover .triad-icon-wrap {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #e83f2a !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-index {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col:hover .triad-index {
+  color: #ffffff !important;
+}
+
+/* Cartes services « flip » : la règle générique [class*="-card"] repeignait le
+   verso en gris uni et effaçait la couleur de marque de chaque carte. */
+html[data-theme="dark"] .renvia-service-card.flip-card.step-card-01 .flip-card-back {
+  background: linear-gradient(160deg, #16304c 0%, #0c2136 58%, #081a2b 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 22px 44px -30px rgba(0, 0, 0, 0.95) !important;
+}
+
+html[data-theme="dark"] .renvia-service-card.flip-card.step-card-02 .flip-card-back {
+  background: linear-gradient(160deg, #bd1c14 0%, #a0140f 58%, #780d09 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 22px 44px -30px rgba(0, 0, 0, 0.95) !important;
+}
+
+html[data-theme="dark"] .renvia-service-card.flip-card.step-card-03 .flip-card-back {
+  background: linear-gradient(160deg, #1d6152 0%, #15483d 58%, #0d2f27 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 22px 44px -30px rgba(0, 0, 0, 0.95) !important;
+}
+
+html[data-theme="dark"] .renvia-service-card.flip-card.step-card-04 .flip-card-back {
+  background: linear-gradient(160deg, #9b742a 0%, #825f23 58%, #5b4216 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 22px 44px -30px rgba(0, 0, 0, 0.95) !important;
+}
+
+html[data-theme="dark"] .flip-card-back p {
+  color: rgba(255, 255, 255, 0.94) !important;
+}
+
+html[data-theme="dark"] .flip-card-back .title-wrap h4 a {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .flip-card-back .step-label-num {
+  color: rgba(241, 215, 154, 0.95) !important;
+}
+
+html[data-theme="dark"] .flip-card-cta {
+  color: rgba(241, 215, 154, 0.9) !important;
+}
+
+/* Le bouton rond : cerclé doré, il s'illumine au survol */
+html[data-theme="dark"] .flip-card-back .icon-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(216, 176, 84, 0.55) !important;
+  color: #f1d79a !important;
+}
+
+html[data-theme="dark"] .flip-card-back .icon-btn:hover {
+  background: linear-gradient(135deg, #f7e4a2 0%, #d8b054 100%) !important;
+  border-color: transparent !important;
+  color: #14161a !important;
+}
+
+/* La carte 04 a un fond doré : le doré du numéro et de l'intitulé y perdrait
+   tout contraste, on les garde blancs sur cette carte. */
+html[data-theme="dark"] .step-card-04 .flip-card-back .step-label-num,
+html[data-theme="dark"] .step-card-04 .flip-card-cta {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+html[data-theme="dark"] .flip-card-back::before {
+  color: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* Accents des cartes projets (épingle + catégorie + bouton flèche) :
+   l'orange remplace le coral sur le fond anthracite. */
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .project-meta span a,
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .project-meta span a,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .project-meta span i,
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .project-meta span i {
+  color: #f4722b !important;
+}
+
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .title a:hover,
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .title a:hover {
+  color: #f4722b !important;
+}
+
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-thumbnail .icon-btn,
+html[data-theme="dark"] .renvia-project-item.style-one .project-thumbnail .icon-btn {
+  background-color: #f4722b !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(244, 114, 43, 0.4) !important;
+}
+
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-thumbnail .icon-btn:hover,
+html[data-theme="dark"] .renvia-project-item.style-one .project-thumbnail .icon-btn:hover {
+  background-color: #ffffff !important;
+  color: #f4722b !important;
+}
+
+/* ==========================================================================
+   DOCK DE NAVIGATION FLOTTANT — OR EN MODE SOMBRE
+   Le cercle central passe du dégradé orange au dégradé doré, les pastilles
+   latérales deviennent du verre anthracite cerclé d'or.
+   ========================================================================== */
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__shape {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 58%),
+    var(--mb-gold-gradient) !important;
+  box-shadow:
+    0 16px 34px rgba(156, 109, 32, 0.45),
+    0 0 0 1px rgba(255, 247, 219, 0.35) inset !important;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab.is-open .mb-fab__shape {
+  box-shadow:
+    0 26px 60px rgba(156, 109, 32, 0.42),
+    0 0 0 1px rgba(255, 247, 219, 0.35) inset !important;
+}
+
+/* Monogramme et croix de fermeture : encre sombre sur l'or */
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__btn {
+  color: #1a1409 !important;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__mark {
+  filter: brightness(0) !important;
+  opacity: 0.88;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__close i {
+  background: #1a1409 !important;
+}
+
+/* Le panneau ouvert garde un texte lisible sur le dégradé clair */
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__list a {
+  color: #1a1409 !important;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__text strong {
+  color: #17120a !important;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__text em {
+  color: rgba(26, 20, 9, 0.72) !important;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__num {
+  color: rgba(26, 20, 9, 0.62) !important;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__list li + li {
+  border-top-color: rgba(26, 20, 9, 0.18) !important;
+}
+
+/* Pastilles latérales : verre anthracite, filet et glyphe dorés */
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__quick-btn {
+  background: rgba(28, 31, 37, 0.94) !important;
+  color: var(--mb-gold-1) !important;
+  border: 1px solid rgba(216, 176, 84, 0.42) !important;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__quick-btn:hover,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-fab__quick-btn:focus-visible {
+  background: var(--mb-gold-gradient) !important;
+  border-color: rgba(255, 247, 219, 0.5) !important;
+  color: #1a1409 !important;
+  box-shadow: 0 14px 28px rgba(216, 176, 84, 0.4) !important;
+}
+
+/* ==========================================================================
+   20. MODE SOMBRE MONOCHROME — ANTHRACITE + DÉGRADÉ DORÉ UNIQUEMENT
+   Aucune autre couleur : les blocs de marque (navy, coral, vert, orange)
+   deviennent des surfaces gris anthracite, et tous les accents passent à l'or.
+   ========================================================================== */
+
+/* --- Blocs et cartes de marque : gris uni --------------------------------- */
+html[data-theme="dark"] :is(
+  .bg-coral,
+  .block-coral,
+  .bento-card-coral,
+  .bg-navy,
+  .block-navy,
+  .bento-card-navy,
+  .bg-green,
+  .block-green,
+  .hero-banner-card,
+  .hero-feature-block,
+  .mb-mega__media
+) {
+  background: var(--mb-surface) !important;
+  background-image: none !important;
+  border-color: var(--mb-line) !important;
+  color: var(--mb-text) !important;
+}
+
+html[data-theme="dark"] :is(
+  .bg-coral,
+  .block-coral,
+  .bento-card-coral,
+  .bg-navy,
+  .block-navy,
+  .bento-card-navy,
+  .bg-green,
+  .block-green,
+  .hero-banner-card,
+  .hero-feature-block
+) :is(h1, h2, h3, h4, h5, h6, strong) {
+  color: var(--mb-text) !important;
+}
+
+/* --- Bandes de section sombres : plus de vert ni de navy ---------------- */
+html[data-theme="dark"] :is(
+  section.dark-bg,
+  .renvia-project_one,
+  .renvia-intro_one,
+  .featured-projects
+) {
+  background-color: var(--mb-bg-deep) !important;
+}
+
+/* --- Triade : cadre et carte en gris, icône dorée ------------------------ */
+html[data-theme="dark"] .featured-triad-col {
+  background: linear-gradient(158deg, #24282f 0%, #1c1f25 54%, #15171b 100%) !important;
+  border-color: rgba(216, 176, 84, 0.26) !important;
+  box-shadow: 0 26px 54px -40px rgba(0, 0, 0, 0.85) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-card {
+  background: linear-gradient(158deg, #1f232a 0%, #191c21 54%, #14161a 100%) !important;
+  border-color: var(--mb-line) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-title {
+  color: var(--mb-text) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-desc {
+  color: var(--mb-text-soft) !important;
+  border-top-color: var(--mb-line) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-icon-wrap {
+  background: rgba(216, 176, 84, 0.12) !important;
+  border-color: rgba(216, 176, 84, 0.42) !important;
+  color: var(--mb-gold-1) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col:hover .triad-icon-wrap {
+  background: var(--mb-gold-gradient) !important;
+  border-color: rgba(255, 247, 219, 0.5) !important;
+  color: #1a1409 !important;
+}
+
+html[data-theme="dark"] .featured-triad-col .triad-index {
+  color: rgba(216, 176, 84, 0.8) !important;
+}
+
+html[data-theme="dark"] .featured-triad-col:hover .triad-index {
+  color: var(--mb-gold-1) !important;
+}
+
+/* --- Cartes « flip » : les quatre versos en gris ------------------------- */
+html[data-theme="dark"] .renvia-service-card.flip-card.step-card-01 .flip-card-back,
+html[data-theme="dark"] .renvia-service-card.flip-card.step-card-02 .flip-card-back,
+html[data-theme="dark"] .renvia-service-card.flip-card.step-card-03 .flip-card-back,
+html[data-theme="dark"] .renvia-service-card.flip-card.step-card-04 .flip-card-back {
+  background: linear-gradient(160deg, #24282f 0%, #1c1f25 58%, #15171b 100%) !important;
+  border-color: var(--mb-line) !important;
+  box-shadow: 0 22px 44px -30px rgba(0, 0, 0, 0.95) !important;
+}
+
+html[data-theme="dark"] .renvia-service-card.flip-card .flip-card-front {
+  background-color: var(--mb-surface) !important;
+}
+
+/* La carte 04 n'est plus dorée : le doré de ses accents redevient lisible */
+html[data-theme="dark"] .step-card-04 .flip-card-back .step-label-num,
+html[data-theme="dark"] .step-card-04 .flip-card-cta {
+  color: rgba(241, 215, 154, 0.95) !important;
+}
+
+/* --- Accents des cartes projets : or au lieu de l'orange ---------------- */
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .project-meta span a,
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .project-meta span a,
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .project-meta span i,
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .project-meta span i {
+  color: var(--mb-gold-2) !important;
+}
+
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-content .title a:hover,
+html[data-theme="dark"] .renvia-project-item.style-one .project-content .title a:hover {
+  color: var(--mb-gold-1) !important;
+}
+
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-thumbnail .icon-btn,
+html[data-theme="dark"] .renvia-project-item.style-one .project-thumbnail .icon-btn {
+  background-color: transparent !important;
+  background-image: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  border: 1px solid rgba(255, 247, 219, 0.45) !important;
+  box-shadow: 0 6px 18px rgba(216, 176, 84, 0.35) !important;
+}
+
+html[data-theme="dark"] .renvia-project_one .renvia-project-item.style-one .project-thumbnail .icon-btn:hover,
+html[data-theme="dark"] .renvia-project-item.style-one .project-thumbnail .icon-btn:hover {
+  background-image: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  box-shadow: 0 10px 24px rgba(216, 176, 84, 0.5) !important;
+}
+
+/* --- Pastilles, badges et petits boutons : or --------------------------- */
+html[data-theme="dark"] :is(
+  .category-badge,
+  .mb-blog-readmore,
+  .editorial-pill-btn,
+  .featured-pill-btn,
+  .btn-coral,
+  .btn-navy,
+  .luxury-book-btn
+) {
+  background: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  border-color: rgba(255, 247, 219, 0.42) !important;
+}
+
+html[data-theme="dark"] :is(
+  .category-badge,
+  .mb-blog-readmore,
+  .editorial-pill-btn,
+  .featured-pill-btn,
+  .btn-coral,
+  .btn-navy,
+  .luxury-book-btn
+) :is(i, span, strong) {
+  color: inherit !important;
+}
+
+html[data-theme="dark"] .accent-coral {
+  color: var(--mb-gold-2) !important;
+}
+
+html[data-theme="dark"] .pulse-dot {
+  background-color: var(--mb-gold-2) !important;
+  box-shadow: 0 0 0 4px rgba(216, 176, 84, 0.22) !important;
+}
+
+/* ==========================================================================
+   21. PAGE BENALI CARS — CONTENU CLAIR, EN-TÊTE ET DOCK SOMBRES
+   Sur ces pages, dark-mode.js ne pose pas data-theme="dark" : la page reste
+   exactement celle du mode clair. Seul <html data-chrome="dark"> allume
+   l'en-tête, le menu et le dock flottant, stylés juste au-dessus.
+   ========================================================================== */
+
+/* Le CTA de l'en-tête garde le dégradé doré, comme en mode sombre. */
+html[data-chrome="dark"] .header-area :is(.theme-btn.style-one) {
+  background: var(--mb-gold-gradient) !important;
+  background-size: 240% 240% !important;
+  color: #1a1409 !important;
+  border: 1px solid rgba(255, 247, 219, 0.4) !important;
+  box-shadow:
+    0 10px 26px -14px var(--mb-gold-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+html[data-chrome="dark"] .header-area :is(.theme-btn.style-one):hover {
+  background-position: 100% 50% !important;
+}
+
+/* --- Halos et survols : plus aucune lueur coral / verte ------------------ */
+html[data-theme="dark"] :is(.hero-feature-block, .hero-banner-card) {
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.85) !important;
+}
+
+html[data-theme="dark"] :is(.hero-feature-block, .hero-banner-card):hover {
+  box-shadow: 0 18px 40px -16px rgba(216, 176, 84, 0.32) !important;
+}
+
+html[data-theme="dark"] .renvia-blog-sec .renvia-blog-post-item .category-badge,
+html[data-theme="dark"] .renvia-blog-sec .renvia-blog-post-item:hover .category-badge {
+  background: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  border-color: rgba(255, 247, 219, 0.42) !important;
+}
+
+html[data-theme="dark"] .mb-blog-readmore:hover {
+  background: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+}
+
+/* Derniers accents coral / navy sur fond anthracite */
+html[data-theme="dark"] .announce-label {
+  color: #1a1409 !important;
+}
+
+html[data-theme="dark"] .benali-step__num {
+  color: rgba(216, 176, 84, 0.3) !important;
+}
+
+/* --- Jetons dorés du bandeau sombre (les pages Cars n'ont pas data-theme) */
+html[data-chrome="dark"] {
+  --mb-gold-1: #f7e4a2;
+  --mb-gold-2: #d8b054;
+  --mb-gold-3: #9c6d20;
+  --mb-gold-gradient: linear-gradient(118deg, #f7e4a2 0%, #e6c46d 26%, #d8b054 48%, #b98632 72%, #9c6d20 100%);
+  --mb-gold-glow: rgba(216, 176, 84, 0.45);
+  --mb-text: #ebe8e0;
+  --mb-text-soft: #b9bec6;
+  --mb-surface: #1c1f25;
+  --mb-line: rgba(255, 255, 255, 0.09);
+  --mb-line-strong: rgba(255, 255, 255, 0.17);
+}
+
+html[data-chrome="dark"] .header-navigation .main-menu ul > li > a {
+  color: var(--mb-text-soft) !important;
+}
+
+html[data-chrome="dark"] .header-navigation .main-menu ul > li > a:hover,
+html[data-chrome="dark"] .header-navigation .main-menu ul > li.active > a {
+  color: var(--mb-text) !important;
+}
+
+html[data-chrome="dark"] .header-area :is(.theme-btn.style-one) i,
+html[data-chrome="dark"] .header-area :is(.theme-btn.style-one) span {
+  color: inherit !important;
+}
+
+/* --- Barre de recherche des propriétés : pastilles et bouton en or ------ */
+html[data-theme="dark"] :is(
+  .search-submit-btn,
+  .item-icon,
+  .prop-deal-btn.is-active,
+  .prop-filter-btn.active,
+  .prop-cat-card.active,
+  .prop-cat-all.active,
+  .prop-view-btn.is-active
+) {
+  background: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  border-color: rgba(255, 247, 219, 0.42) !important;
+}
+
+html[data-theme="dark"] :is(
+  .search-submit-btn,
+  .item-icon,
+  .prop-deal-btn.is-active,
+  .prop-filter-btn.active,
+  .prop-cat-card.active,
+  .prop-cat-all.active,
+  .prop-view-btn.is-active
+) :is(i, span) {
+  color: inherit !important;
+}
+
+/* --- Héros et bandeaux de page : anthracite, quel que soit le navy d'origine */
+html[data-theme="dark"] :is(.ecosystem-hero, .contact-hero, .blog-hero, .about-hero) {
+  background-color: var(--mb-bg-deep) !important;
+  background-image: none !important;
+}
+
+/* --- Fil d'Ariane et pastilles de carte : or et encre, pas de coral ----- */
+html[data-theme="dark"] .page-content :is(ul li a, ul li span) {
+  color: var(--mb-gold-2) !important;
+}
+
+html[data-theme="dark"] .page-content :is(ul li.active a, ul li a:hover) {
+  color: var(--mb-gold-1) !important;
+}
+
+html[data-theme="dark"] .mb-map-pill {
+  background: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  border-color: rgba(255, 247, 219, 0.42) !important;
+}
+
+html[data-theme="dark"] .mb-map-tag__text {
+  color: #1c1c25 !important;
+}
+
+/* --- Blog : badges et sur-titres en or ---------------------------------- */
+html[data-theme="dark"] .mb-blog-card-badge {
+  background: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  border-color: rgba(255, 247, 219, 0.42) !important;
+}
+
+html[data-theme="dark"] :is(.mb-blog-eyebrow, .mb-blog-readtime, .post-eyebrow) {
+  color: var(--mb-gold-2) !important;
+}
+
+/* --- Parcours « feuille de route » et boutons bento --------------------- */
+html[data-theme="dark"] .renvia-work-item .title {
+  color: var(--mb-text) !important;
+}
+
+html[data-theme="dark"] .renvia-work-item :is(.sub-text, .step) {
+  color: var(--mb-gold-2) !important;
+}
+
+html[data-theme="dark"] .bento-view-more-btn {
+  background: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  border-color: rgba(255, 247, 219, 0.42) !important;
+}
+
+/* --- Page réservation : cadre produit et étiquettes de galerie ----------- */
+html[data-theme="dark"] :is(.product-hero__frame, .product-hero__tag) {
+  background-color: var(--mb-surface) !important;
+  background-image: none !important;
+  border-color: var(--mb-line) !important;
+}
+
+html[data-theme="dark"] .gallery-tag {
+  background: var(--mb-gold-gradient) !important;
+  color: #1a1409 !important;
+  border-color: rgba(255, 247, 219, 0.42) !important;
+}
+
+/* ==========================================================================
+   22. SURVOL DES TEXTES : LUEUR DORÉE DÉGRADÉE (MODE SOMBRE UNIQUEMENT)
+   Les grands titres du menu déroulant et les liens de navigation s'allument
+   en dégradé doré au survol, avec un halo doux autour des lettres.
+   ========================================================================== */
+
+html:is([data-theme="dark"], [data-chrome="dark"]) :is(
+  .mb-mega__item a :is(strong, em, .mb-mega__num),
+  .header-navigation .main-menu ul > li > a,
+  .theme-nav-menu a,
+  .mobile-menu a
+) {
+  transition:
+    color 0.35s ease,
+    filter 0.35s ease,
+    -webkit-text-fill-color 0.35s ease;
+}
+
+html:is([data-theme="dark"], [data-chrome="dark"]) .mb-mega__item a:hover strong,
+html:is([data-theme="dark"], [data-chrome="dark"]) .mb-mega__item a:focus-visible strong,
+html:is([data-theme="dark"], [data-chrome="dark"]) .mb-mega__item a:hover em,
+html:is([data-theme="dark"], [data-chrome="dark"]) .mb-mega__item a:focus-visible em {
+  background: var(--mb-gold-gradient);
+  background-size: 220% 220%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  filter:
+    drop-shadow(0 0 14px rgba(216, 176, 84, 0.55))
+    drop-shadow(0 0 3px rgba(247, 228, 162, 0.4));
+}
+
+html:is([data-theme="dark"], [data-chrome="dark"]) .mb-mega__item a:hover .mb-mega__num,
+html:is([data-theme="dark"], [data-chrome="dark"]) .mb-mega__item a:focus-visible .mb-mega__num {
+  color: var(--mb-gold-1) !important;
+  filter: drop-shadow(0 0 10px rgba(216, 176, 84, 0.6));
+}
+
+html:is([data-theme="dark"], [data-chrome="dark"]) .mb-mega__item a:hover i,
+html:is([data-theme="dark"], [data-chrome="dark"]) .mb-mega__item a:focus-visible i {
+  color: var(--mb-gold-1) !important;
+}
+
+/* Liens de navigation de l'en-tête */
+html:is([data-theme="dark"], [data-chrome="dark"]) .header-navigation .main-menu ul > li > a:hover,
+html:is([data-theme="dark"], [data-chrome="dark"]) .header-navigation .main-menu ul > li > a:focus-visible {
+  background: var(--mb-gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  filter: drop-shadow(0 0 12px rgba(216, 176, 84, 0.45));
+}
+
+/* Titres de section et liens de texte : même lueur dorée au survol */
+html[data-theme="dark"] :is(h1, h2, h3, h4) > a:hover,
+html[data-theme="dark"] :is(h1, h2, h3, h4) > a:focus-visible,
+html[data-theme="dark"] :is(.mb-blog-post-item .title a:hover, .project-content .title a:hover) {
+  background: var(--mb-gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  filter: drop-shadow(0 0 12px rgba(216, 176, 84, 0.45));
+}
+
+/* ==========================================================================
+   PANNEAU « EXPLORER PAR CATÉGORIE » — FOND OR
+   Le panneau n'est plus navy : il porte un dégradé or. Le mode sombre ne doit
+   donc ni repeindre ses tuiles en panneaux opaques, ni remettre les filtres
+   actifs en or (ils disparaîtraient sur le fond), d'où l'encre sur or.
+   ========================================================================== */
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-title {
+  color: #17120a !important;
+}
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-all {
+  background: transparent !important;
+  border-color: rgba(23, 18, 10, 0.3) !important;
+  color: rgba(23, 18, 10, 0.78) !important;
+}
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-all:hover {
+  border-color: #17120a !important;
+  color: #17120a !important;
+}
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-all.active {
+  background: #17120a !important;
+  border-color: #17120a !important;
+  color: #f7e4a2 !important;
+}
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-card {
+  background: rgba(255, 255, 255, 0.4) !important;
+  border: 1px solid rgba(23, 18, 10, 0.16) !important;
+  color: #17120a !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-card i {
+  color: #17120a !important;
+}
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-card:hover {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border-color: rgba(23, 18, 10, 0.32) !important;
+}
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-card.active {
+  background: #17120a !important;
+  border-color: #17120a !important;
+  box-shadow: 0 16px 34px rgba(60, 40, 8, 0.34) !important;
+}
+
+html[data-theme="dark"] .prop-cat-explorer .prop-cat-card.active :is(i, span) {
+  color: #f7e4a2 !important;
 }

@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ClipboardList,
   ExternalLink,
+  FileText,
   FolderKanban,
   Globe,
   Inbox,
@@ -61,7 +62,10 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Finances",
-    items: [{ href: "/admin/finance", label: "Gestion financière", icon: BarChart3 }],
+    items: [
+      { href: "/admin/finance", label: "Gestion financière", icon: BarChart3 },
+      { href: "/admin/papeterie", label: "Papeterie & documents", icon: FileText },
+    ],
   },
   {
     label: "Ressources humaines",
@@ -158,14 +162,14 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 function Brand() {
   return (
-    <Link href="/admin" className="focus-ring group flex items-center rounded-xl">
+    <Link href="/admin" className="focus-ring group flex w-full items-center justify-center rounded-xl">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/brand/maison-benali-logo-white.svg"
         alt="Maison Benali — Espace CRM"
-        width={147}
-        height={36}
-        className="h-8 w-auto transition group-hover:opacity-90"
+        width={184}
+        height={45}
+        className="h-11 w-auto transition group-hover:opacity-90"
       />
     </Link>
   );

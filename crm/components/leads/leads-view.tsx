@@ -10,6 +10,7 @@ import { FilterBar } from "@/components/admin/filter-bar";
 import { useCollection } from "@/components/admin/use-collection";
 import { StatusBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { leadSchema, type LeadInput } from "@/lib/validators";
@@ -257,22 +258,20 @@ export function LeadsView({ initial }: { initial: Lead[] }) {
         ]}
         extra={
           <div className="flex w-full items-center gap-2">
-            <Input
-              type="date"
+            <DatePicker
               value={filters.from}
-              onChange={(event) =>
-                setFilters((current) => ({ ...current, from: event.target.value }))
-              }
-              className="h-10 min-w-0 flex-1 text-[12px] lg:w-auto lg:flex-none"
-              aria-label="Depuis"
+              onChange={(value) => setFilters((current) => ({ ...current, from: value }))}
+              className="min-w-0 flex-1 lg:w-auto lg:flex-none"
+              ariaLabel="Depuis"
+              placeholder="Depuis"
             />
             <span className="shrink-0 text-[11px] text-ink/35">→</span>
-            <Input
-              type="date"
+            <DatePicker
               value={filters.to}
-              onChange={(event) => setFilters((current) => ({ ...current, to: event.target.value }))}
-              className="h-10 min-w-0 flex-1 text-[12px] lg:w-auto lg:flex-none"
-              aria-label="Jusqu'au"
+              onChange={(value) => setFilters((current) => ({ ...current, to: value }))}
+              className="min-w-0 flex-1 lg:w-auto lg:flex-none"
+              ariaLabel="Jusqu'au"
+              placeholder="Jusqu'au"
             />
           </div>
         }

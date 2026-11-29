@@ -50,14 +50,14 @@
         <!--====== Default css ======-->
         <link rel="stylesheet" href="assets/css/spacings.css?v=7ab2e44622">
         <!--====== Default css ======-->
-        <link rel="stylesheet" href="assets/css/style.css?v=6d8f19f044">
+        <link rel="stylesheet" href="assets/css/style.css?v=61d843c959">
         <link rel="stylesheet" href="assets/css/curves.css?v=ba7e38a267">
         <!--====== Google Material Design 3 (M3) System ======-->
         <link rel="stylesheet" href="assets/css/titles.css?v=6fc5d6ba93">
         <link rel="stylesheet" href="assets/css/navbar.css?v=82a618c1ad">
 <link rel="stylesheet" href="assets/css/fab-menu.css?v=39ebf24d96">
-    <script>try{var t=localStorage.getItem("mb-theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/dark-mode.css?v=d7b60bf55f">
+    <script>try{var t=localStorage.getItem("mb-theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var r=document.documentElement;var c=/(^|\/)(benali-cars|voiture-details)(\.html)?\/?$/i.test(location.pathname);if(t==="dark"){if(c){r.setAttribute("data-chrome","dark");r.setAttribute("data-cars-page","");}else{r.setAttribute("data-theme","dark");}}}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/dark-mode.css?v=f16ba27ba9">
 </head>
     <body class="axis-innerpage">
         <!--====== Start Preloader ======-->
@@ -445,441 +445,33 @@
                                 <button type="button" class="empty-state-reset" id="emptyStateResetBtn"><i class="fas fa-undo"></i> Réinitialiser les filtres</button>
                             </div>
 
-                            <!-- 12 Luxury Product Cards in 3-Column Staggered Parallax Cascade -->
+                            <!-- Colonnes de la cascade : remplies avec les biens publiés dans le CRM -->
                             <div class="row g-4 justify-content-center properties-parallax-grid" id="propertiesListingGrid" data-prop-view="1">
                                 
                                 <!-- LEFT COLUMN TRACK (4 Cards) -->
                                 <div class="col-lg-4 col-md-6 prop-col-track prop-col-left">
                                     
-                                    <!-- Card 1: Villa Founty Beach -->
-                                    <div class="prop-card-item" data-category="villa" data-location="founty" data-beds="4" data-title="villa founty beach" data-address="founty beach agadir" data-aos="fade-up" data-aos-duration="900">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/innerpage/project/project-img1.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-white"><i class="fas fa-star" style="color: #f59e0b;"></i> Prime Pick</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span class="active"></span>
-                                                <span></span>
-                                                <span></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Villa Founty Beach</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Founty Beach, Agadir</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 4</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 3</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 350 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Villa-Founty-Beach" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 2: Plateau Bureaux VIP -->
-                                    <div class="prop-card-item" data-category="bureau" data-location="hassan" data-beds="6" data-title="plateau bureaux vip" data-address="boulevard hassan ii agadir" data-aos="fade-up" data-aos-duration="1000">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/featured-projects/agadir-night-plaza.jpg');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-glass"><i class="fas fa-briefcase" style="color: #ffa085;"></i> Bureaux VIP</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span></span>
-                                                <span></span>
-                                                <span></span>
-                                                <span class="active"></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Plateau Bureaux VIP</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Boulevard Hassan II, Agadir</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-laptop"></i> Bureaux: 6</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 2</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 280 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Plateau-Bureaux" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details-4.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 3: Villa Oasis Palm Grove -->
-                                    <div class="prop-card-item" data-category="villa" data-location="palmiers" data-beds="5" data-title="villa oasis palm grove" data-address="baie des palmiers agadir" data-aos="fade-up" data-aos-duration="1100">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/innerpage/project/p1-hero.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-white"><i class="fas fa-star" style="color: #f59e0b;"></i> Exclusive</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span class="active"></span>
-                                                <span></span>
-                                                <span></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Villa Oasis Palm Grove</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Baie des Palmiers, Agadir</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 5</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 4</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 480 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Villa-Oasis" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 4: Marina Panorama Suites -->
-                                    <div class="prop-card-item" data-category="appartement" data-location="marina" data-beds="2" data-title="marina panorama suites" data-address="agadir marina" data-aos="fade-up" data-aos-duration="1200">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/featured-projects/agadir-bay-night.jpg');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-glass"><i class="fas fa-eye" style="color: #38bdf8;"></i> Vue Port</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span></span>
-                                                <span class="active"></span>
-                                                <span></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Marina Panorama Suites</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Agadir Marina</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 2</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 2</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 135 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Marina-Panorama" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
                                 </div>
 
                                 <!-- CENTER COLUMN TRACK (4 Cards, Offset Downwards for Cascading Parallax) -->
                                 <div class="col-lg-4 col-md-6 prop-col-track prop-col-center">
                                     
-                                    <!-- Card 5: Marina Front de Mer -->
-                                    <div class="prop-card-item" data-category="appartement" data-location="marina" data-beds="2" data-title="marina front de mer" data-address="agadir marina" data-aos="fade-up" data-aos-duration="950">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/innerpage/project/project-img2.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-glass"><i class="fas fa-fire" style="color: #ff5722;"></i> Coup de Cœur</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span></span>
-                                                <span class="active"></span>
-                                                <span></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Marina Front de Mer</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Agadir Marina</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 2</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 2</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 145 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Marina-Front-de-Mer" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 6: Terrain Villa d'Architecte -->
-                                    <div class="prop-card-item" data-category="terrain" data-location="founty" data-beds="0" data-title="terrain villa architecte haut founty" data-address="haut founty agadir" data-aos="fade-up" data-aos-duration="1050">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/innerpage/project/project-img5.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-white"><i class="fas fa-drafting-compass" style="color: #0c2136;"></i> Foncier d'Exception</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span class="active"></span>
-                                                <span></span>
-                                                <span></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Terrain Villa d'Architecte</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Haut Founty, Agadir</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-mountain"></i> Vue Mer</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-chart-area"></i> COS: 0.6</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 620 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Terrain-Founty" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 7: Domaine Royal Residence -->
-                                    <div class="prop-card-item" data-category="projets-neufs" data-location="founty" data-beds="4" data-title="domaine royal residence vefa" data-address="founty palm agadir" data-aos="fade-up" data-aos-duration="1150">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/innerpage/project/p2-hero.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-glass"><i class="fas fa-crown" style="color: #f59e0b;"></i> VEFA Signature</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span></span>
-                                                <span></span>
-                                                <span class="active"></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Domaine Royal Residence</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Founty Palm, Agadir</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 4</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 3</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 310 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Domaine-Royal" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details-3.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 8: Penthouse Duplex Taghazout -->
-                                    <div class="prop-card-item" data-category="appartement" data-location="taghazout" data-beds="3" data-title="penthouse duplex taghazout bay village" data-address="taghazout bay village" data-aos="fade-up" data-aos-duration="1250">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/featured-projects/taghazout-coast-village.jpg');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-white"><i class="fas fa-water" style="color: #0284c7;"></i> Front de Vague</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span></span>
-                                                <span class="active"></span>
-                                                <span></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Penthouse Duplex Taghazout</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Taghazout Bay Village</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 3</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 2</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 220 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Penthouse-Duplex" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details-6.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
                                 </div>
 
                                 <!-- RIGHT COLUMN TRACK (4 Cards) -->
                                 <div class="col-lg-4 col-md-6 prop-col-track prop-col-right">
                                     
-                                    <!-- Card 9: Ocean Heights VEFA -->
-                                    <div class="prop-card-item" data-category="projets-neufs" data-location="taghazout" data-beds="3" data-title="ocean heights vefa taghazout bay" data-address="taghazout bay" data-aos="fade-up" data-aos-duration="900">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/featured-projects/taghazout-bay-resort.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-white"><i class="fas fa-gem" style="color: #0c2136;"></i> Programme Neuf</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span></span>
-                                                <span></span>
-                                                <span class="active"></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Ocean Heights VEFA</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Taghazout Bay</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 3</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 2</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 190 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Ocean-Heights" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details-3.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 10: Penthouse Sonaba Beach -->
-                                    <div class="prop-card-item" data-category="appartement" data-location="sonaba" data-beds="3" data-title="penthouse sonaba beach rooftop prive" data-address="sonaba beach agadir" data-aos="fade-up" data-aos-duration="1000">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/innerpage/project/project-img6.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-glass"><i class="fas fa-crown" style="color: #f59e0b;"></i> Rooftop Privé</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span></span>
-                                                <span class="active"></span>
-                                                <span></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Penthouse Sonaba Beach</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Sonaba Beach, Agadir</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 3</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 3</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 240 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Penthouse-Sonaba" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details-6.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 11: Taghazout Eco-Lodge Project -->
-                                    <div class="prop-card-item" data-category="commerce" data-location="taghazout" data-beds="12" data-title="taghazout eco lodge project hotellerie riad" data-address="taghazout hills" data-aos="fade-up" data-aos-duration="1100">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/innerpage/project/p3-hero.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-white"><i class="fas fa-hotel" style="color: #0c2136;"></i> Hôtellerie &amp; Riad</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span></span>
-                                                <span></span>
-                                                <span></span>
-                                                <span class="active"></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Taghazout Eco-Lodge Project</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Taghazout Hills</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Suites: 12</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-swimming-pool"></i> Piscine</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 1 200 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Eco-Lodge" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details-4.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Card 12: Atlantique Prestige Villa -->
-                                    <div class="prop-card-item" data-category="villa" data-location="charaf" data-beds="6" data-title="atlantique prestige villa off market" data-address="charaf cliff agadir" data-aos="fade-up" data-aos-duration="1200">
-                                        <div class="luxury-product-card">
-                                            <div class="luxury-card-bg" style="background-image: url('assets/images/innerpage/project/p6-hero.webp');"></div>
-                                            <div class="luxury-card-top">
-                                                <span class="luxury-card-pill-badge badge-glass"><i class="fas fa-award" style="color: #f59e0b;"></i> Off-Market VIP</span>
-                                            </div>
-                                            <div class="luxury-card-dots">
-                                                <span class="active"></span>
-                                                <span></span>
-                                                <span></span>
-                                                <span></span>
-                                            </div>
-                                            <div class="luxury-card-overlay">
-                                                <div class="luxury-card-main-info">
-                                                    <div class="luxury-card-title-wrap">
-                                                        <h3 class="luxury-card-title">Atlantique Prestige Villa</h3>
-                                                        <p class="luxury-card-address"><i class="far fa-map-marker-alt"></i> Charaf Cliff, Agadir</p>
-                                                    </div>
-                                                </div>
-                                                <div class="luxury-card-specs-bar">
-                                                    <div class="spec-item"><i class="fas fa-bed"></i> Ch: 6</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-bath"></i> Sdb: 5</div>
-                                                    <span class="spec-divider"></span>
-                                                    <div class="spec-item"><i class="fas fa-vector-square"></i> 520 m²</div>
-                                                </div>
-                                                <div class="luxury-card-actions">
-                                                    <a href="contact?prop=Atlantique-Prestige" class="luxury-book-btn"><i class="far fa-calendar-alt"></i> Réserver</a>
-                                                    <a href="project-details.html" class="luxury-reserve-btn">Découvrir le bien</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
                                 </div>
 
@@ -1287,10 +879,32 @@
                         applyFilters();
                     });
                 });
+
+                /* Lien direct : ?location=taghazout ou ?type=villa (dock flottant,
+                   campagnes, partages) — le filtre est appliqué au chargement. */
+                try {
+                    var urlParams = new URLSearchParams(window.location.search);
+                    var wantedLocation = (urlParams.get('location') || '').toLowerCase();
+                    var wantedType = (urlParams.get('type') || '').toLowerCase();
+                    var locationOk = wantedLocation && document.querySelector('#propFilterLocation option[value="' + wantedLocation + '"]');
+                    var typeOk = wantedType && document.querySelector('#propFilterType option[value="' + wantedType + '"]');
+
+                    if (locationOk) {
+                        locationSelect.value = wantedLocation;
+                        setDropdownValue('dropdownLocation', wantedLocation);
+                    }
+                    if (typeOk) {
+                        typeSelect.value = wantedType;
+                        setDropdownValue('dropdownType', wantedType);
+                    }
+                    if (locationOk || typeOk) applyFilters();
+                } catch (err) {
+                    /* navigateurs sans URLSearchParams : liste complète */
+                }
             });
         </script>
             <script src="assets/js/navbar-overlay.js?v=657e54376b"></script>
-<script src="assets/js/fab-menu.js?v=9100c560bc"></script>
+<script src="assets/js/fab-menu.js?v=670bdf807b"></script>
 <script src="assets/js/crm-config.js?v=428e08c589"></script>
 <script>
     /* Vue mobile 1 / 2 colonnes (mémorisée dans le navigateur) */
@@ -1323,6 +937,6 @@
     })();
 </script>
 <script src="assets/js/crm-products.js?v=0ae1cb8d44"></script>
-    <script src="assets/js/dark-mode.js?v=4570a9224e" defer></script>
+    <script src="assets/js/dark-mode.js?v=bf77eee935" defer></script>
 </body>
 </html>

@@ -61,6 +61,11 @@ const EXTENSIONS: Record<string, string> = {
   "image/avif": "avif",
   "image/gif": "gif",
   "image/svg+xml": "svg",
+  "application/pdf": "pdf",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/vnd.ms-excel": "xls",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
 };
 
 /** Nom de fichier sûr et unique : « villa founty (2).JPG » → villa-founty-2-1723…jpg */
