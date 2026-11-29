@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { ImageUploadButton } from "@/components/ui/image-upload";
+import { CollectionTable } from "@/components/ui/collection-table";
+import { ViewSwitch, type CollectionView } from "@/components/ui/view-switch";
 import { marketplaceSchema, type MarketplaceInput } from "@/lib/validators";
 import {
   MARKETPLACE_PLATFORMS,
@@ -71,6 +73,8 @@ export function MarketplacesView({
   const listings = useCollection<MarketplaceListing>("/api/marketplaces", initial);
   const [query, setQuery] = React.useState("");
   const [platform, setPlatform] = React.useState("");
+  /* Blocs = tableau par portail, Liste = toutes les annonces dans un tableau. */
+  const [view, setView] = React.useState<CollectionView>("cards");
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<MarketplaceListing | null>(null);
   /* glisser-déposer au pointeur : la carte suit la souris, opaque, inclinée */
@@ -445,6 +449,10 @@ export function MarketplacesView({
         })}
       </div>
 
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <ViewSwitch value={view} onChange={setView} />
+      </div>
+
       <FilterBar
         query={query}
         onQueryChange={setQuery}
@@ -464,8 +472,46 @@ export function MarketplacesView({
         </p>
       )}
 
+      {/* Vue Liste : toutes les annonces, tous portails confondus. */}
+      {view === "list" ? (
+        <CollectionTable
+          rows={filtered}
+          getKey={(row) => row.id}
+          empty="Aucune annonce pour cette recherche."
+          onOpen={openEdit}
+          columns={[
+            {
+              label: "Annonce",
+              value: (row) => (
+                <span className="block min-w-0">
+                  <span className="block truncate font-medium text-ink">{row.title}</span>
+                  <span className="block truncate text-[11.5px] text-muted">
+                    {products.find((item) => item.id === row.productId)?.title ?? "Sans bien lié"}
+                  </span>
+                </span>
+              ),
+            },
+            { label: "Portail", value: (row) => platformLabel(row.platform) },
+            { label: "Statut", value: (row) => statusLabel(row.status) },
+            { label: "Prix", value: (row) => formatMAD(row.price) },
+            { label: "Vues", value: (row) => row.views },
+            { label: "Contacts", value: (row) => row.contacts },
+            {
+              label: "Publiée le",
+              value: (row) =>
+                row.publishedAt ? new Date(row.publishedAt).toLocaleDateString("fr-FR") : "—",
+            },
+          ]}
+        />
+      ) : null}
+
       {/* Un bloc de projets par portail, en colonnes sous les cartes. */}
-      <div className={cn("grid gap-3", platform ? "grid-cols-1" : "sm:grid-cols-2 xl:grid-cols-4")}>
+      <div
+        className={cn(
+          platform ? "grid-cols-1" : "sm:grid-cols-2 xl:grid-cols-4",
+          view === "list" ? "hidden" : "grid gap-3"
+        )}
+      >
         {(platform
           ? MARKETPLACE_PLATFORMS.filter((item) => item.value === platform)
           : MARKETPLACE_PLATFORMS
@@ -506,17 +552,24 @@ export function MarketplacesView({
                   : ""
               )}
             >
-              <div className="flex items-center justify-between px-1">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-ink/45">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full"
-                    style={{ backgroundColor: column.color }}
-                  />
-                  Projets diffusés
+              {/* Titre de colonne dans le grand label du portail : fond teinté,
+                  liseré et texte à la couleur du logo, compteur dans la pastille. */}
+              <div
+                className="flex items-center justify-between gap-2 rounded-full px-3.5 py-2"
+                style={{
+                  background: column.tint,
+                  color: column.color,
+                  boxShadow: `inset 0 0 0 1px ${column.line}`,
+                }}
+              >
+                <span className="text-[11.5px] font-bold uppercase tracking-[0.1em]">
+                  {column.label}
                 </span>
-                <span className="rounded-full bg-white px-1.5 text-[10px] font-bold ring-1 ring-inset ring-ink/10">
-                  <span style={{ color: column.color }}>{rows.length}</span>
+                <span
+                  className="grid size-5 shrink-0 place-items-center rounded-full bg-white/80 text-[10.5px] font-bold"
+                  style={{ color: column.color }}
+                >
+                  {rows.length}
                 </span>
               </div>
               {rows.length === 0 ? (
@@ -580,41 +633,41 @@ export function MarketplacesView({
                           : undefined
                     }
                     className={cn(
-                      "flex select-none flex-col gap-2 rounded-2xl border bg-white p-3",
+                      "flex select-none gap-3 rounded-2xl border bg-white p-3",
                       activeDrag
                         ? "cursor-grabbing border-coral/50 shadow-2xl ring-2 ring-coral/40"
                         : "cursor-grab border-ink/8 shadow-[0_2px_10px_rgba(18,43,67,0.04)]"
                     )}
                   >
-                    {/* vignette carrée à gauche, détails à droite */}
-                    <div className="flex items-start gap-2.5">
-                      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-ink/5">
-                        {/* poignée visible : la carte se glisse vers un autre portail */}
-                        <span
-                          aria-hidden="true"
-                          title="Glisser vers un autre portail"
-                          className="absolute left-1 top-1 z-10 grid size-5 place-items-center rounded-md bg-white/90 text-ink/55 shadow-sm"
-                        >
-                          <GripVertical className="size-3" />
+                    {/* vignette pleine hauteur à gauche, détails et actions à droite */}
+                    <div className="relative w-[86px] shrink-0 self-stretch overflow-hidden rounded-xl bg-ink/5">
+                      {/* poignée visible : la carte se glisse vers un autre portail */}
+                      <span
+                        aria-hidden="true"
+                        title="Glisser vers un autre portail"
+                        className="pointer-events-none absolute left-1 top-1 z-10 grid size-5 place-items-center rounded-md bg-white/90 text-ink/55 shadow-sm"
+                      >
+                        <GripVertical className="size-3" />
+                      </span>
+                      {cover ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={resolveImage(cover)}
+                          alt={listing.title}
+                          className="size-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="grid size-full place-items-center text-[9px] text-ink/30">
+                          Sans photo
                         </span>
-                        {cover ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={resolveImage(cover)}
-                            alt={listing.title}
-                            className="size-full object-cover"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span className="grid size-full place-items-center text-[9px] text-ink/30">
-                            Sans photo
-                          </span>
-                        )}
-                      </div>
+                      )}
+                    </div>
 
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <h2 className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink">
+                          <h2 className="line-clamp-2 min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-ink">
                             {listing.title}
                           </h2>
                           <span
@@ -636,44 +689,44 @@ export function MarketplacesView({
                           </p>
                         ) : null}
                       </div>
-                    </div>
 
-              <div className="flex items-center gap-1 border-t border-ink/8 pt-2">
-                {listing.externalUrl ? (
-                  <a
-                    href={listing.externalUrl}
-                    target="_blank"
-                    rel="noopener"
-                    title="Ouvrir l'annonce"
-                    className="focus-ring grid size-8 place-items-center rounded-lg text-ink/45 transition hover:bg-ink/5 hover:text-ink"
-                  >
-                    <ExternalLink className="size-3.5" />
-                  </a>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => openEdit(listing)}
-                  title="Modifier"
-                  className="focus-ring grid size-8 place-items-center rounded-lg text-ink/45 transition hover:bg-ink/5 hover:text-ink"
-                >
-                  <Pencil className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm(`Supprimer « ${listing.title} » des marketplaces ?`))
-                      listings.remove(listing.id);
-                  }}
-                  title="Supprimer"
-                  className="focus-ring grid size-8 place-items-center rounded-lg text-rose-500 transition hover:bg-rose-50"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
-                <span className="ml-auto text-[10.5px] text-ink/45">
-                  {listing.views ?? 0} vues · {listing.contacts ?? 0} contacts
-                </span>
-              </div>
-            </article>
+                      <div className="flex items-center gap-1 border-t border-ink/8 pt-2">
+                        {listing.externalUrl ? (
+                          <a
+                            href={listing.externalUrl}
+                            target="_blank"
+                            rel="noopener"
+                            title="Ouvrir l'annonce"
+                            className="focus-ring grid size-8 place-items-center rounded-lg text-ink/45 transition hover:bg-ink/5 hover:text-ink"
+                          >
+                            <ExternalLink className="size-3.5" />
+                          </a>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => openEdit(listing)}
+                          title="Modifier"
+                          className="focus-ring grid size-8 place-items-center rounded-lg text-ink/45 transition hover:bg-ink/5 hover:text-ink"
+                        >
+                          <Pencil className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(`Supprimer « ${listing.title} » des marketplaces ?`))
+                              listings.remove(listing.id);
+                          }}
+                          title="Supprimer"
+                          className="focus-ring grid size-8 place-items-center rounded-lg text-rose-500 transition hover:bg-rose-50"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                        <span className="ml-auto text-[10.5px] text-ink/45">
+                          {listing.views ?? 0} vues · {listing.contacts ?? 0} contacts
+                        </span>
+                      </div>
+                    </div>
+                  </article>
                 );
                 return activeDrag && typeof document !== "undefined"
                   ? createPortal(card, document.body)
@@ -780,7 +833,7 @@ export function MarketplacesView({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>

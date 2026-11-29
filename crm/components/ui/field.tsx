@@ -3,10 +3,10 @@ import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const base =
-  "focus-ring w-full rounded-xl border border-ink/12 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/35 transition disabled:opacity-60";
+  "focus-ring w-full rounded-xl border border-ink/12 bg-white px-3.5 py-2 text-[13.5px] text-ink placeholder:text-ink/35 shadow-[inset_0_1px_2px_rgba(18,43,67,0.04)] transition hover:border-ink/25 focus-visible:border-coral/60 disabled:opacity-60";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, ...props }, ref) => <input ref={ref} className={cn(base, "h-10", className)} {...props} />
+  ({ className, ...props }, ref) => <input ref={ref} className={cn(base, "h-11", className)} {...props} />
 );
 Input.displayName = "Input";
 
@@ -14,7 +14,7 @@ export const Textarea = React.forwardRef<
   HTMLTextAreaElement,
   React.TextareaHTMLAttributes<HTMLTextAreaElement>
 >(({ className, ...props }, ref) => (
-  <textarea ref={ref} className={cn(base, "min-h-20 resize-y", className)} {...props} />
+  <textarea ref={ref} className={cn(base, "min-h-24 resize-y leading-relaxed", className)} {...props} />
 ));
 Textarea.displayName = "Textarea";
 
@@ -181,7 +181,7 @@ export const Select = React.forwardRef<
         }}
         onKeyDown={onTriggerKeyDown}
         className={cn(
-          "focus-ring flex h-10 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3 text-left text-sm font-medium text-ink transition",
+          "focus-ring flex h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left text-[13.5px] font-medium text-ink shadow-[inset_0_1px_2px_rgba(18,43,67,0.04)] transition",
           open
             ? "border-coral/60 shadow-[0_0_0_3px_rgba(239,69,59,0.14)]"
             : "border-ink/12 hover:border-ink/30",
@@ -250,7 +250,7 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      className={cn("mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.09em] text-ink/55", className)}
+      className={cn("mb-2 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-ink/55", className)}
     >
       {children}
     </label>
@@ -259,5 +259,10 @@ export function Label({
 
 export function FieldError({ children }: { children?: React.ReactNode }) {
   if (!children) return null;
-  return <p className="mt-1 text-[11px] font-medium text-rose-600">{children}</p>;
+  return (
+    <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-600">
+      <span aria-hidden="true" className="size-1 rounded-full bg-rose-500" />
+      {children}
+    </p>
+  );
 }

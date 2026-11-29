@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { ImageUploadButton } from "@/components/ui/image-upload";
+import { CollectionTable } from "@/components/ui/collection-table";
+import { ViewSwitch, type CollectionView } from "@/components/ui/view-switch";
 import { productSchema, type ProductInput } from "@/lib/validators";
 import { CATEGORY_LABEL, PRODUCT_CATEGORIES, normalizeCategory } from "@/lib/categories";
 import type { MarketplaceListing, Product } from "@/lib/demo-data";
@@ -67,6 +69,8 @@ export function ProductsView({
   const [filters, setFilters] = React.useState({ category: initialCategory, deal: initialDeal });
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Product | null>(null);
+  /* Blocs = cartes des biens, Liste = tableau de tous les champs. */
+  const [view, setView] = React.useState<CollectionView>("cards");
 
   const form = useForm<ProductInput>({
     resolver: zodForm(productSchema),
@@ -146,7 +150,10 @@ export function ProductsView({
   const filtered = React.useMemo(() => {
     const term = query.trim().toLowerCase();
     return products.items.filter((product) => {
-      if (filters.category && product.category !== filters.category) return false;
+      /* les biens enregistrés avec un ancien slug (villas, appartements…)
+         doivent répondre au filtre de leur catégorie actuelle */
+      if (filters.category && normalizeCategory(product.category) !== filters.category)
+        return false;
       if (filters.deal && (product.deal === "location" ? "location" : "vente") !== filters.deal)
         return false;
       if (!term) return true;
@@ -236,7 +243,44 @@ export function ProductsView({
         }
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <ViewSwitch value={view} onChange={setView} />
+      </div>
+
+      {view === "list" ? (
+        <CollectionTable
+          rows={filtered}
+          getKey={(row) => row.id}
+          empty="Aucun bien pour cette recherche."
+          onOpen={openEdit}
+          columns={[
+            {
+              label: "Bien",
+              value: (row) => (
+                <span className="block min-w-0">
+                  <span className="block truncate font-medium text-ink">{row.title}</span>
+                  <span className="block truncate text-[11.5px] text-muted">{row.location}</span>
+                </span>
+              ),
+            },
+            { label: "Transaction", value: (row) => DEAL_LABEL[row.deal] ?? row.deal },
+            { label: "Type", value: (row) => CATEGORY_LABEL[row.category] ?? row.category },
+            { label: "Prix", value: (row) => formatMAD(row.price) },
+            { label: "Surface", value: (row) => (row.surface ? `${row.surface} m²` : "—") },
+            { label: "Chambres", value: (row) => row.rooms ?? "—" },
+            {
+              label: "Statut",
+              value: (row) => (row.published ? "Publié" : "Brouillon"),
+            },
+          ]}
+        />
+      ) : null}
+
+      <div
+        className={
+          view === "list" ? "hidden" : "grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+        }
+      >
         {filtered.map((product) => (
           <article
             key={product.id}
@@ -473,7 +517,7 @@ export function ProductsView({
             Publier immédiatement sur le site public
           </label>
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>

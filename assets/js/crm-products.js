@@ -112,6 +112,8 @@
     return (
       '<div class="prop-card-item" data-crm-product-card="true" data-category="' +
       escapeHtml(categorySlug(product.category)) +
+      '" data-deal="' +
+      escapeHtml(product.deal || "vente") +
       '" data-location="' +
       escapeHtml(product.location) +
       '" data-beds="' +
@@ -178,7 +180,9 @@
           minimumRooms === 0 || (parseInt(card.getAttribute("data-beds"), 10) || 0) >= minimumRooms;
         var haystack = card.getAttribute("data-title") + " " + card.getAttribute("data-address");
         var okKeyword = !term || haystack.indexOf(term) !== -1;
-        card.style.display = okCategory && okZone && okRooms && okKeyword ? "" : "none";
+        /* le toggle Vente / Location / VEFA de la page marque les cartes exclues */
+        var okDeal = !card.hasAttribute("data-deal-hidden");
+        card.style.display = okCategory && okZone && okRooms && okKeyword && okDeal ? "" : "none";
       });
     }
 

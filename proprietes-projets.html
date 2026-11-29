@@ -50,13 +50,15 @@
         <!--====== Default css ======-->
         <link rel="stylesheet" href="assets/css/spacings.css?v=7ab2e44622">
         <!--====== Default css ======-->
-        <link rel="stylesheet" href="assets/css/style.css?v=1bc41f67c5">
+        <link rel="stylesheet" href="assets/css/style.css?v=6d8f19f044">
         <link rel="stylesheet" href="assets/css/curves.css?v=ba7e38a267">
         <!--====== Google Material Design 3 (M3) System ======-->
         <link rel="stylesheet" href="assets/css/titles.css?v=6fc5d6ba93">
-        <link rel="stylesheet" href="assets/css/navbar.css?v=43f553cda7">
+        <link rel="stylesheet" href="assets/css/navbar.css?v=82a618c1ad">
 <link rel="stylesheet" href="assets/css/fab-menu.css?v=39ebf24d96">
-    </head>
+    <script>try{var t=localStorage.getItem("mb-theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/dark-mode.css?v=d7b60bf55f">
+</head>
     <body class="axis-innerpage">
         <!--====== Start Preloader ======-->
         <div class="preloader">
@@ -92,6 +94,7 @@
                             <li class="menu-item"><a href="/">Accueil</a></li>
                             <li class="menu-item"><a href="a-propos">À propos</a></li>
                             <li class="menu-item"><a href="ecosysteme-360">L'écosystème 360°</a></li>
+                            <li class="menu-item"><a href="benali-cars">Benali Cars</a></li>
                             <li class="menu-item active"><a href="proprietes-projets">Propriétés &amp; Projets</a></li>
                             <li class="menu-item"><a href="blog">Blog</a></li>
                             <li class="menu-item"><a href="contact">Contact</a></li>
@@ -148,6 +151,24 @@
 
                             <!-- Luxury Search & Multi-Filter Console -->
                             <div class="properties-search-wrapper" data-aos="fade-up" data-aos-duration="950">
+                                <!-- Toggle Vente / Location / Projets VEFA / Benali Cars -->
+                                <div class="properties-deal-toggle-wrap">
+                                    <div class="properties-deal-toggle" id="propDealToggle" role="group" aria-label="Type d'offre">
+                                        <button type="button" class="prop-deal-btn" data-deal="vente" aria-pressed="false">
+                                            <i class="fal fa-home" aria-hidden="true"></i><span>Vente</span><span class="prop-deal-count" data-deal-count="vente">0</span>
+                                        </button>
+                                        <button type="button" class="prop-deal-btn" data-deal="location" aria-pressed="false">
+                                            <i class="fal fa-key" aria-hidden="true"></i><span>Location</span><span class="prop-deal-count" data-deal-count="location">0</span>
+                                        </button>
+                                        <button type="button" class="prop-deal-btn" data-deal="vefa" aria-pressed="false">
+                                            <i class="fal fa-building" aria-hidden="true"></i><span>Projets VEFA</span><span class="prop-deal-count" data-deal-count="vefa">0</span>
+                                        </button>
+                                        <a class="prop-deal-btn prop-deal-btn--cars" href="benali-cars">
+                                            <i class="fal fa-car" aria-hidden="true"></i><span>Benali Cars</span><span class="prop-deal-count" id="propCarsCount">—</span>
+                                        </a>
+                                    </div>
+                                </div>
+
                                 <div class="properties-search-bar">
                                     
                                     <!-- Search Field 1: Keyword -->
@@ -991,6 +1012,8 @@
         <script src="assets/js/plugins/aos.js?v=f268612ba5"></script>
         <!--====== Theme js ======-->
         <script src="assets/js/theme.js?v=1fa9535c31"></script>
+        <!--====== Benali Cars data (compteur du toggle d'offres) ======-->
+        <script src="assets/js/cars-data.js?v=0c6f55cc2f"></script>
 
         <!-- Integrated Real-time Search & Multi-Filter Script -->
         <script>
@@ -1011,6 +1034,8 @@
                 var resultsCount = document.getElementById('resultsCount');
                 var emptyState = document.getElementById('propertiesEmptyState');
                 var listingGrid = document.getElementById('propertiesListingGrid');
+                // Toggle d'offres : vente / location / projets VEFA (aucun actif = tout)
+                var dealFilter = 'all';
 
                 function applyFilters() {
                     var propCards = getPropCards();
@@ -1020,7 +1045,7 @@
                     var beds = bedsSelect ? parseInt(bedsSelect.value, 10) || 0 : 0;
 
                     var visibleCount = 0;
-                    var hasActiveFilters = (keyword !== '') || (type !== 'all') || (location !== 'all') || (beds !== 0);
+                    var hasActiveFilters = (keyword !== '') || (type !== 'all') || (location !== 'all') || (beds !== 0) || (dealFilter !== 'all');
 
                     // Show or hide reset button
                     if (resetBtn) {
@@ -1043,6 +1068,10 @@
                         var cBeds = parseInt(card.getAttribute('data-beds'), 10) || 0;
                         var cTitle = (card.getAttribute('data-title') || '').toLowerCase();
                         var cAddress = (card.getAttribute('data-address') || '').toLowerCase();
+                        // Les projets neufs comptent comme VEFA, le reste suit le champ deal du CRM
+                        var cDeal = cCategory === 'projets-neufs'
+                            ? 'vefa'
+                            : (card.getAttribute('data-deal') || 'vente');
 
                         // 1. Match Type
                         var matchType = (type === 'all') || (cCategory === type);
@@ -1060,7 +1089,15 @@
                             matchKeyword = haystack.indexOf(keyword) !== -1;
                         }
 
-                        if (matchType && matchLocation && matchBeds && matchKeyword) {
+                        // 5. Match Offer (vente / location / VEFA)
+                        var matchDeal = (dealFilter === 'all') || (cDeal === dealFilter);
+                        if (matchDeal) {
+                            card.removeAttribute('data-deal-hidden');
+                        } else {
+                            card.setAttribute('data-deal-hidden', 'true');
+                        }
+
+                        if (matchType && matchLocation && matchBeds && matchKeyword && matchDeal) {
                             visibleCount++;
                             card.style.display = 'block';
                             card.style.opacity = '0';
@@ -1079,6 +1116,8 @@
                     if (resultsCount) {
                         resultsCount.textContent = visibleCount;
                     }
+
+                    updateDealCounts();
 
                     // Handle empty state
                     if (emptyState && listingGrid) {
@@ -1161,6 +1200,46 @@
                     }
                 });
 
+                // Compteurs du toggle d'offres : nombre de biens par offre
+                function updateDealCounts() {
+                    var counts = { vente: 0, location: 0, vefa: 0 };
+                    getPropCards().forEach(function(card) {
+                        var category = card.getAttribute('data-category') || '';
+                        var deal = category === 'projets-neufs'
+                            ? 'vefa'
+                            : (card.getAttribute('data-deal') || 'vente');
+                        if (counts[deal] !== undefined) counts[deal] += 1;
+                    });
+                    Object.keys(counts).forEach(function(key) {
+                        document.querySelectorAll('[data-deal-count="' + key + '"]').forEach(function(badge) {
+                            badge.textContent = counts[key];
+                        });
+                    });
+                }
+
+                function syncDealButtons() {
+                    document.querySelectorAll('#propDealToggle .prop-deal-btn[data-deal]').forEach(function(btn) {
+                        var active = btn.getAttribute('data-deal') === dealFilter;
+                        btn.classList.toggle('is-active', active);
+                        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    });
+                }
+
+                document.querySelectorAll('#propDealToggle .prop-deal-btn[data-deal]').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        var value = this.getAttribute('data-deal');
+                        // Un second clic sur l'offre active revient à toutes les offres
+                        dealFilter = dealFilter === value ? 'all' : value;
+                        syncDealButtons();
+                        applyFilters();
+                    });
+                });
+
+                var carsCountBadge = document.getElementById('propCarsCount');
+                if (carsCountBadge && window.BENALI_CARS) {
+                    carsCountBadge.textContent = window.BENALI_CARS.length;
+                }
+
                 function resetAllFilters() {
                     if (keywordInput) keywordInput.value = '';
                     if (typeSelect) typeSelect.value = 'all';
@@ -1171,6 +1250,8 @@
                     setDropdownValue('dropdownLocation', 'all');
                     setDropdownValue('dropdownBeds', 'all');
 
+                    dealFilter = 'all';
+                    syncDealButtons();
                     applyFilters();
                 }
 
@@ -1208,7 +1289,7 @@
                 });
             });
         </script>
-            <script src="assets/js/navbar-overlay.js?v=52f53c8d66"></script>
+            <script src="assets/js/navbar-overlay.js?v=657e54376b"></script>
 <script src="assets/js/fab-menu.js?v=9100c560bc"></script>
 <script src="assets/js/crm-config.js?v=428e08c589"></script>
 <script>
@@ -1241,6 +1322,7 @@
         });
     })();
 </script>
-<script src="assets/js/crm-products.js?v=d99f5e26ca"></script>
-    </body>
+<script src="assets/js/crm-products.js?v=0ae1cb8d44"></script>
+    <script src="assets/js/dark-mode.js?v=4570a9224e" defer></script>
+</body>
 </html>

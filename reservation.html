@@ -50,17 +50,19 @@
         <!--====== Default css ======-->
         <link rel="stylesheet" href="assets/css/spacings.css?v=7ab2e44622">
         <!--====== Default css ======-->
-        <link rel="stylesheet" href="assets/css/style.css?v=1bc41f67c5">
+        <link rel="stylesheet" href="assets/css/style.css?v=6d8f19f044">
         <link rel="stylesheet" href="assets/css/curves.css?v=ba7e38a267">
         <!--====== Google Material Design 3 (M3) System ======-->
             <link rel="stylesheet" href="assets/css/product.css?v=e373ec5c51">
         <link rel="stylesheet" href="assets/css/titles.css?v=6fc5d6ba93">
-        <link rel="stylesheet" href="assets/css/navbar.css?v=43f553cda7">
+        <link rel="stylesheet" href="assets/css/navbar.css?v=82a618c1ad">
 <link rel="stylesheet" href="assets/css/fab-menu.css?v=39ebf24d96">
         <link rel="stylesheet" href="assets/js/plugins/leaflet/leaflet.css?v=a783710282">
         <link rel="stylesheet" href="assets/css/brand-map.css?v=10b52fb08d">
 
-    </head>
+    <script>try{var t=localStorage.getItem("mb-theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/dark-mode.css?v=d7b60bf55f">
+</head>
     <body class="axis-innerpage product-page">
         <!--====== Start Preloader ======-->
         <div class="preloader">
@@ -96,6 +98,7 @@
                             <li class="menu-item"><a href="/">Accueil</a></li>
                             <li class="menu-item"><a href="a-propos">À propos</a></li>
                             <li class="menu-item"><a href="ecosysteme-360">L'écosystème 360°</a></li>
+                            <li class="menu-item"><a href="benali-cars">Benali Cars</a></li>
                             <li class="menu-item"><a href="proprietes-projets">Propriétés &amp; Projets</a></li>
                             <li class="menu-item"><a href="blog">Blog</a></li>
                             <li class="menu-item active"><a href="contact">Contact</a></li>
@@ -561,7 +564,7 @@
         <script src="assets/js/theme.js?v=1fa9535c31"></script>
                     <script src="assets/js/crm-config.js?v=428e08c589"></script>
                     <script src="assets/js/product-reservation.js?v=8100cb5e15"></script>
-                    <script src="assets/js/navbar-overlay.js?v=52f53c8d66"></script>
+                    <script src="assets/js/navbar-overlay.js?v=657e54376b"></script>
 <script src="assets/js/fab-menu.js?v=9100c560bc"></script>
 <script src="assets/js/crm-media.js?v=041a19e9ba"></script>
         <script src="assets/js/plugins/leaflet/leaflet.js?v=db49d009c8"></script>
@@ -571,6 +574,7 @@
 /* ?car=… depuis le marché Benali Cars : présélection du modèle */
 (function(){var p=new URLSearchParams(location.search).get("car");if(!p)return;var s=document.querySelector('[data-reserve-type="car"] select[name="car"]');if(!s)return;var t=p.trim().toLowerCase();for(var i=0;i<s.options.length;i++){if(s.options[i].textContent.trim().toLowerCase()===t){s.selectedIndex=i;break;}}}()) ;
 </script>
+<script src="assets/js/dark-mode.js?v=4570a9224e" defer></script>
 </body>
 </html>
 

@@ -6,12 +6,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BarChart3,
   CalendarDays,
+  ClipboardList,
   ExternalLink,
   FolderKanban,
   Globe,
   Inbox,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   Newspaper,
   Package,
@@ -21,6 +23,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Destinations principales, reprises dans la barre d'onglets du téléphone. */
+const BOTTOM_NAV = [
+  { href: "/admin", label: "Accueil", icon: LayoutDashboard },
+  { href: "/admin/stock", label: "Stock", icon: Package },
+  { href: "/admin/projects", label: "Projets", icon: FolderKanban },
+  { href: "/admin/leads", label: "Leads", icon: UserSquare2 },
+] as const;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
 
@@ -54,12 +64,17 @@ const NAV_GROUPS: NavGroup[] = [
     items: [{ href: "/admin/finance", label: "Gestion financière", icon: BarChart3 }],
   },
   {
+    label: "Ressources humaines",
+    items: [{ href: "/admin/rh", label: "Tâches & équipe", icon: ClipboardList }],
+  },
+  {
     label: "Relation client & contenu",
     items: [
       { href: "/admin/inbox", label: "Boîte de réception", icon: Inbox },
       { href: "/admin/leads", label: "Leads", icon: UserSquare2 },
       { href: "/admin/clients", label: "Clients", icon: Users },
       { href: "/admin/blog", label: "Blog", icon: Newspaper },
+      { href: "/admin/announcement", label: "Bandeau du site", icon: Megaphone },
     ],
   },
 ];
@@ -143,16 +158,15 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 function Brand() {
   return (
-    <Link href="/admin" className="focus-ring group flex items-center gap-3 rounded-xl">
+    <Link href="/admin" className="focus-ring group flex items-center rounded-xl">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/monogram-b-white.svg"
-        alt="Maison Benali"
-        width={28}
-        height={30}
-        className="h-[30px] w-auto transition group-hover:opacity-90"
+        src="/brand/maison-benali-logo-white.svg"
+        alt="Maison Benali — Espace CRM"
+        width={147}
+        height={36}
+        className="h-8 w-auto transition group-hover:opacity-90"
       />
-      <span className="font-script text-[14px] leading-none text-white/50">Espace CRM</span>
     </Link>
   );
 }
@@ -207,67 +221,106 @@ function AccountCard({ user }: { user: { email: string; name: string } }) {
 
 export function Sidebar({ user }: { user: { email: string; name: string } }) {
   const [open, setOpen] = React.useState(false);
+  const pathname = usePathname();
+
+  const isCurrent = (href: string) =>
+    href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 
   return (
     <>
       {/* mobile top bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-ink/8 bg-white px-4 py-3 lg:hidden">
-        <Link href="/admin" className="flex items-center gap-2.5">
+      <div className="crm-topbar sticky top-0 z-30 flex items-center justify-between border-b border-ink/8 bg-white px-4 lg:hidden">
+        <Link href="/admin" className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/monogram-b.svg"
-            alt="Maison Benali"
-            width={24}
-            height={26}
-            className="h-6 w-auto"
+            src="/brand/maison-benali-logo.svg"
+            alt="Maison Benali — Espace CRM"
+            width={147}
+            height={36}
+            className="h-7 w-auto"
           />
-          <span className="font-script text-[13px] leading-none text-ink/50">Espace CRM</span>
         </Link>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ouvrir le menu"
-          className="focus-ring grid size-9 place-items-center rounded-xl border border-ink/10 text-ink"
+          className="focus-ring grid size-10 place-items-center rounded-xl border border-ink/10 text-ink active:bg-ink/5"
         >
-          <Menu className="size-4" />
+          <Menu className="size-[18px]" />
         </button>
       </div>
 
       {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} aria-hidden />
-          <aside className="animate-in relative z-10 flex h-full w-[280px] flex-col bg-graphite p-4">
-            <div className="mb-5 flex shrink-0 items-center justify-between">
+        <div className="fixed inset-0 z-50 lg:hidden" role="presentation">
+          <div
+            className="absolute inset-0 bg-ink/55 backdrop-blur-[2px]"
+            onClick={() => setOpen(false)}
+            aria-hidden
+          />
+          <aside className="crm-sidebar crm-drawer-panel animate-in relative z-10 flex h-full w-[86%] max-w-[320px] flex-col bg-graphite">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/8 px-4 py-3.5">
               <Brand />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Fermer le menu"
-                className="grid size-8 place-items-center rounded-lg text-white/60"
+                className="focus-ring grid size-9 place-items-center rounded-lg border border-white/10 text-white/70 active:bg-white/10"
               >
-                <X className="size-4" />
+                <X className="size-[18px]" />
               </button>
             </div>
-            <div className="sidebar-scroll -mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-3">
+            <div className="sidebar-scroll flex-1 overflow-y-auto overscroll-contain px-4 py-4">
               <NavList onNavigate={() => setOpen(false)} />
+              <a
+                href={SITE_URL}
+                target="_blank"
+                rel="noopener"
+                className="focus-ring mt-3 flex items-center gap-2 rounded-xl border border-white/8 px-3 py-2.5 text-[12px] font-medium text-white/55 transition active:bg-white/10"
+              >
+                <ExternalLink className="size-3.5 text-coral" />
+                Voir le site public
+              </a>
             </div>
-            <div className="shrink-0 pt-3">
+            <div className="shrink-0 border-t border-white/8 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
               <AccountCard user={user} />
             </div>
           </aside>
         </div>
       ) : null}
 
+      {/* barre d'onglets du téléphone, façon application */}
+      <nav aria-label="Navigation rapide" className="crm-bottomnav lg:hidden">
+        {BOTTOM_NAV.map((item) => {
+          const Icon = item.icon;
+          const active = isCurrent(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className="crm-bottomnav__item"
+            >
+              <Icon className="size-[20px]" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+        <button type="button" onClick={() => setOpen(true)} className="crm-bottomnav__item">
+          <Menu className="size-[20px]" />
+          <span>Menu</span>
+        </button>
+      </nav>
+
       {/* desktop rail — the column wrapper paints the graphite down to the very
           bottom of the page, so no cream band appears under a short sidebar */}
-      <div className="hidden bg-graphite lg:block">
-      <aside className="sticky top-0 flex h-dvh flex-col overflow-hidden border-r border-white/5 bg-graphite p-4">
+      <div className="hidden bg-graphite lg:block lg:h-dvh lg:overflow-hidden">
+      <aside className="crm-sidebar sticky top-0 flex h-dvh flex-col overflow-hidden border-r border-white/5 bg-graphite p-4">
         <div className="mb-5 shrink-0 px-1">
           <Brand />
         </div>
         {/* Le menu défile si la fenêtre est courte : rien n'est rogné et le
             compte reste toujours visible en bas. */}
-        <div className="sidebar-scroll -mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-3">
+        <div className="sidebar-scroll -mx-1 min-h-0 flex-1 overflow-hidden px-1 pb-3">
           <NavList />
           <a
             href={SITE_URL}

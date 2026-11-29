@@ -34,15 +34,20 @@
         <!--====== Default css ======-->
         <link rel="stylesheet" href="assets/css/spacings.css?v=7ab2e44622">
         <!--====== Main style css ======-->
-        <link rel="stylesheet" href="assets/css/style.css?v=1bc41f67c5">
+        <link rel="stylesheet" href="assets/css/style.css?v=6d8f19f044">
         <link rel="stylesheet" href="assets/css/curves.css?v=ba7e38a267">
         <!--====== Google Material Design 3 (M3) System ======-->
         <link rel="stylesheet" href="assets/css/titles.css?v=6fc5d6ba93">
-        <link rel="stylesheet" href="assets/css/navbar.css?v=43f553cda7">
+        <link rel="stylesheet" href="assets/css/navbar.css?v=82a618c1ad">
 <link rel="stylesheet" href="assets/css/fab-menu.css?v=39ebf24d96">
         <script src="assets/js/minimal-icons.js?v=23204ca0f4"></script>
-            <link rel="stylesheet" href="assets/css/cars.css?v=529cdf0a45">
-    </head>
+            <link rel="stylesheet" href="assets/css/cars.css?v=1cbfdb10d8">
+            <link rel="stylesheet" href="assets/css/bento-product.css?v=b20ca7747d">
+        <link rel="stylesheet" href="assets/js/plugins/leaflet/leaflet.css?v=a783710282">
+        <link rel="stylesheet" href="assets/css/brand-map.css?v=10b52fb08d">
+    <script>try{var t=localStorage.getItem("mb-theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/dark-mode.css?v=d7b60bf55f">
+</head>
     <body class="axis-innerpage cars-page">
         <!--====== Start Preloader ======-->
         <div class="preloader">
@@ -73,6 +78,7 @@
                                     <li class="menu-item"><a href="/">Accueil</a></li>
                                     <li class="menu-item"><a href="a-propos">À propos</a></li>
                                     <li class="menu-item"><a href="ecosysteme-360">L'écosystème 360°</a></li>
+                                    <li class="menu-item"><a href="benali-cars">Benali Cars</a></li>
                                     <li class="menu-item"><a href="proprietes-projets">Propriétés &amp; Projets</a></li>
                                     <li class="menu-item"><a href="blog">Blog</a></li>
                                     <li class="menu-item"><a href="contact">Contact</a></li>
@@ -107,64 +113,7 @@
         </header><!--=== End Header Area ===-->
 
         <main class="main-field">
-            <section class="car-detail" id="carDetail">
-                <div class="cars-wrap">
-                    <nav class="car-breadcrumb" aria-label="Fil d'Ariane">
-                        <a href="/">Accueil</a>
-                        <i class="far fa-angle-right"></i>
-                        <a href="benali-cars">Benali Cars</a>
-                        <i class="far fa-angle-right"></i>
-                        <span id="carCrumb">Véhicule</span>
-                    </nav>
-
-                    <div class="car-detail__grid">
-                        <div class="car-detail__media">
-                            <img id="carImage" src="assets/images/innerpage/cars/car-suv.webp" alt="Véhicule Benali Cars à Agadir">
-                        </div>
-
-                        <aside class="car-detail__panel">
-                            <span class="car-detail__category" id="carCategory">SUV</span>
-                            <h1 id="carName">Véhicule Benali Cars</h1>
-                            <p class="car-detail__tagline" id="carTagline"></p>
-
-                            <div class="car-detail__price">
-                                <strong id="carPriceMain">Tarif sur demande</strong>
-                                <small id="carPriceNote">Devis selon la durée et la saison, confirmé par écrit.</small>
-                                <ul class="car-rates" id="carRates" hidden></ul>
-                            </div>
-
-                            <div class="car-detail__actions">
-                                <a class="cars-btn" id="carBook" href="reservation#benali-cars">Réserver ce véhicule <i class="far fa-arrow-right"></i></a>
-                                <a class="cars-btn cars-btn--ghost" id="carWhatsApp" href="https://wa.me/212661191787" target="_blank" rel="noopener" style="border-color:rgba(18,43,67,.25);color:#122b43 !important"><i class="fab fa-whatsapp"></i> Demander la disponibilité</a>
-                            </div>
-
-                            <ul class="car-features" id="carFeatures"></ul>
-                            <p class="car-detail__note">Remise des clés à l'aéroport Agadir Al Massira ou à votre résidence. Réservation confirmée après validation des dates.</p>
-                        </aside>
-                    </div>
-
-                    <div class="car-story">
-                        <div>
-                            <h2>Le véhicule</h2>
-                            <p id="carDescription"></p>
-                        </div>
-                        <div class="car-side-card">
-                            <h3>Bon à savoir</h3>
-                            <ul>
-                                <li><span>Catégorie</span><strong id="carCategorySide">SUV</strong></li>
-                                <li><span>Livraison</span><strong>Aéroport Al Massira</strong></li>
-                                <li><span>Tarif</span><strong id="carPriceSide">Sur devis</strong></li>
-                                <li><span>Pack</span><strong>Villa + voiture</strong></li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="car-others">
-                        <h2>Les autres véhicules</h2>
-                        <div class="car-others__grid" id="carOthers"></div>
-                    </div>
-                </div>
-            </section>
+            <section class="car-detail car-detail--bp" id="carDetail"></section>
         </main>
 
         <!--=== Start Footer Area (Minimalist Reveal Footer) ===-->
@@ -284,11 +233,14 @@
         <script src="assets/js/plugins/aos.js?v=f268612ba5"></script>
         <!--====== Theme js ======-->
         <script src="assets/js/theme.js?v=1fa9535c31"></script>
-            <script src="assets/js/navbar-overlay.js?v=52f53c8d66"></script>
+            <script src="assets/js/navbar-overlay.js?v=657e54376b"></script>
 <script src="assets/js/fab-menu.js?v=9100c560bc"></script>
 <script src="assets/js/crm-config.js?v=428e08c589"></script>
 <script src="assets/js/crm-media.js?v=041a19e9ba"></script>
-    <script src="assets/js/cars-data.js?v=a6a04f5626"></script>
-<script src="assets/js/cars-pages.js?v=6dafa41b57"></script>
+    <script src="assets/js/cars-data.js?v=0c6f55cc2f"></script>
+<script src="assets/js/plugins/leaflet/leaflet.js?v=db49d009c8"></script>
+<script src="assets/js/brand-map.js?v=1cd58f885d"></script>
+<script src="assets/js/cars-pages.js?v=ae3ba58856"></script>
+<script src="assets/js/dark-mode.js?v=4570a9224e" defer></script>
 </body>
 </html>

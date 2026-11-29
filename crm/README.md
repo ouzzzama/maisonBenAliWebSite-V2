@@ -36,7 +36,7 @@ et supprimer les attributs `@db.Decimal`.
 | Route | Rôle |
 | --- | --- |
 | `/admin` | KPIs, revenus par activité, entonnoir commercial, prochains RDV |
-| `/admin/inbox` | Emails entrants, fils, statuts (non lu / lu / archivé / converti), réponse, conversion en lead |
+| `/admin/inbox` | Boîte Hostinger réelle (IMAP) : relève `Synchroniser`, lecture (marque lu dans la boîte), réponse par SMTP, statuts et conversion en lead |
 | `/admin/leads` | Filtres statut + intérêt + plage de dates, création/édition, conversion en client en un clic |
 | `/admin/clients` | Base clients, segments, nombre d'opérations, origine |
 | `/admin/bookings` | Vue tableau **et** calendrier mensuel, statuts, montants |

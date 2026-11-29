@@ -108,6 +108,8 @@ function store(): Record<CollectionName, Row[]> {
       media: [...demoData.media] as unknown as Row[],
       emails: [...demoData.emails] as unknown as Row[],
       vehicles: [...demoData.vehicles] as unknown as Row[],
+      announcements: [...demoData.announcements] as unknown as Row[],
+      tasks: [...demoData.tasks] as unknown as Row[],
     };
   }
   return cache.__crmStore;
@@ -202,12 +204,13 @@ export type Analytics = {
 const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
 
 export async function getAnalytics(): Promise<Analytics> {
-  const [transactions, leads, clients, rentals, bookings] = await Promise.all([
+  const [transactions, leads, clients, rentals, bookings, projects] = await Promise.all([
     listRows("transactions"),
     listRows("leads"),
     listRows("clients"),
     listRows("rentals"),
     listRows("bookings"),
+    listRows("projects"),
   ]);
 
   const paid = transactions.filter((t) => t.status === "PAID" && t.type !== "EXPENSE");
@@ -233,18 +236,11 @@ export async function getAnalytics(): Promise<Analytics> {
     else bucket.projects += amount;
   }
 
-  const streamTotals: Record<string, number> = {
-    sale: 0,
-    project: 0,
-    booking: 0,
-    rental: 0,
-    shop: 0,
-    other: 0,
-  };
-  for (const t of paid) {
-    const stream = String(t.stream ?? "other");
-    streamTotals[stream] = (streamTotals[stream] ?? 0) + Number(t.amount ?? 0);
-  }
+  /* Somme d'un montant sur les dossiers dont le statut est retenu. */
+  const sumAmount = (rows: Row[], field: string, allowed: string[]) =>
+    rows
+      .filter((row) => allowed.includes(String(row.status)))
+      .reduce((sum, row) => sum + Number(row[field] ?? 0), 0);
 
   const leadFunnel = ["NEW", "CONTACTED", "QUALIFIED", "WON", "LOST"].map((status) => ({
     status,
@@ -271,13 +267,20 @@ export async function getAnalytics(): Promise<Analytics> {
         : 0,
     },
     monthly,
+    /* Répartition calculée sur les dossiers tenus dans le CRM (et non sur la
+       table des transactions, qui ne reflète que des écritures ponctuelles) :
+       réservations confirmées ou réalisées, locations de voitures non annulées,
+       projets livrés. Un secteur sans dossier suivi dans le CRM reste à 0. */
     streams: [
-      { name: "Location immobilière", value: streamTotals.booking },
-      { name: "VEFA / Projets neufs", value: streamTotals.project },
-      { name: "Benali Cars", value: streamTotals.rental },
-      { name: "Vente immobilière", value: streamTotals.sale ?? 0 },
-      { name: "Boutique", value: streamTotals.shop ?? 0 },
-      { name: "Autres", value: streamTotals.other },
+      { name: "Location immobilière", value: sumAmount(bookings, "price", ["CONFIRMED", "COMPLETED"]) },
+      { name: "VEFA / Projets neufs", value: sumAmount(projects, "budget", ["COMPLETED"]) },
+      {
+        name: "Benali Cars",
+        value: sumAmount(rentals, "totalPrice", ["RESERVED", "ACTIVE", "COMPLETED"]),
+      },
+      { name: "Vente immobilière", value: 0 },
+      { name: "Boutique", value: 0 },
+      { name: "Autres", value: 0 },
     ],
     leadFunnel,
     recentTransactions: [...transactions]

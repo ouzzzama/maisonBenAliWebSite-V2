@@ -62,7 +62,7 @@ export function FilterBar({
       )}
     >
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-        <div className="relative lg:w-72 lg:shrink-0">
+        <div className="relative w-full lg:w-72 lg:shrink-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink/35" />
           <Input
             value={query}
@@ -83,9 +83,15 @@ export function FilterBar({
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+        <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap lg:ml-auto">
           {filters.map((filter) => (
-            <div key={filter.key} className="w-[168px] shrink-0">
+            <div
+              key={filter.key}
+              className={cn(
+                "min-w-0 shrink-0 sm:w-[168px]",
+                filters.length === 1 && "col-span-2 sm:col-auto"
+              )}
+            >
               <Select
                 value={values[filter.key] ?? ""}
                 onChange={(event) => onFilterChange(filter.key, event.target.value)}
@@ -106,7 +112,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={onReset}
-              className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-xl border border-ink/12 px-3 text-[12px] font-medium text-ink/60 transition hover:border-ink/25 hover:text-ink"
+              className="focus-ring col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-ink/12 px-3 text-[12px] font-medium text-ink/60 transition hover:border-ink/25 hover:text-ink sm:col-auto sm:justify-start"
             >
               <X className="size-3.5" />
               Réinitialiser
@@ -120,7 +126,7 @@ export function FilterBar({
             </span>
           )}
 
-          {extra ? <div className="lg:ml-1">{extra}</div> : null}
+          {extra ? <div className="col-span-2 min-w-0 sm:col-auto lg:ml-1">{extra}</div> : null}
         </div>
       </div>
 

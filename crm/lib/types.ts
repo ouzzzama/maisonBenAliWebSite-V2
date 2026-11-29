@@ -13,4 +13,6 @@ export type CollectionName =
   | "transactions"
   | "media"
   | "emails"
-  | "vehicles";
+  | "vehicles"
+  | "announcements"
+  | "tasks";

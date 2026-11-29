@@ -285,7 +285,7 @@ export function ClientsView({
             <Label>Notes</Label>
             <Textarea {...form.register("notes")} />
           </div>
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>

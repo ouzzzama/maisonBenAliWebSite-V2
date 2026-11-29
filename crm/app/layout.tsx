@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" className={`${calSans.variable} ${awaking.variable}`}>
-      <body className="min-h-screen bg-cream text-ink antialiased">{children}</body>
+      <body className="min-h-[100dvh] bg-cream text-ink antialiased">{children}</body>
     </html>
   );
 }

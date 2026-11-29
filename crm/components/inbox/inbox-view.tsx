@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Inbox as InboxIcon,
   MailOpen,
+  RefreshCw,
   Reply,
   Send,
   UserPlus,
@@ -26,6 +27,69 @@ const TABS = [
   { key: "CONVERTED", label: "Convertis" },
 ];
 
+/* Feuille de style minimale injectée autour du HTML du message : on garde la
+   mise en forme d'origine de l'expéditeur, sans hériter du CRM (et sans les
+   barres de défilement). */
+const EMAIL_STYLE = `
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font: 13px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #122b43; overflow-wrap: anywhere; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+  a { color: #ef453b; }
+  * { scrollbar-width: none; }
+  ::-webkit-scrollbar { width: 0; height: 0; }
+`;
+
+function wrapEmailHtml(html: string): string {
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>${EMAIL_STYLE}</style></head><body>${html}</body></html>`;
+}
+
+/**
+ * Corps du message tel qu'il apparaît dans la webmail Hostinger : le HTML
+ * d'origine est rendu dans une iframe isolée (aucun script autorisé), dont la
+ * hauteur suit le contenu. Les messages sans version HTML restent en texte.
+ */
+function EmailBody({ message }: { message: EmailMessage }) {
+  const frame = React.useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = React.useState(220);
+
+  const srcDoc = React.useMemo(
+    () => (message.html ? wrapEmailHtml(message.html) : null),
+    [message.html]
+  );
+
+  const fit = React.useCallback(() => {
+    const doc = frame.current?.contentDocument;
+    if (!doc) return;
+    setHeight(Math.min(Math.max(doc.documentElement.scrollHeight, 140), 1600));
+  }, []);
+
+  const handleLoad = React.useCallback(() => {
+    fit();
+    // Les images distantes arrivent après le premier rendu : on réajuste.
+    window.setTimeout(fit, 400);
+    window.setTimeout(fit, 1400);
+  }, [fit]);
+
+  if (!srcDoc) {
+    return (
+      <p className="whitespace-pre-line text-[13px] leading-relaxed text-ink/80">{message.body}</p>
+    );
+  }
+
+  return (
+    <iframe
+      ref={frame}
+      title={`Message de ${message.fromName ?? message.fromEmail}`}
+      srcDoc={srcDoc}
+      onLoad={handleLoad}
+      sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      className="w-full rounded-xl border border-ink/8 bg-white"
+      style={{ height }}
+    />
+  );
+}
+
 export function InboxView({ initial }: { initial: EmailMessage[] }) {
   const emails = useCollection<EmailMessage>("/api/emails", initial);
   const [tab, setTab] = React.useState("");
@@ -33,6 +97,8 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
   const [selectedId, setSelectedId] = React.useState<string | null>(initial[0]?.id ?? null);
   const [reply, setReply] = React.useState("");
   const [sending, setSending] = React.useState(false);
+  const [syncing, setSyncing] = React.useState(false);
+  const [syncMessage, setSyncMessage] = React.useState<string | null>(null);
 
   const sorted = React.useMemo(
     () =>
@@ -57,8 +123,47 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
 
   const openMessage = async (email: EmailMessage) => {
     setSelectedId(email.id);
-    if (email.status === "UNREAD") {
-      await emails.update(email.id, { status: "READ", readAt: new Date().toISOString() });
+    if (email.status !== "UNREAD") return;
+    await emails.update(email.id, { status: "READ", readAt: new Date().toISOString() });
+    // Le message devient aussi « lu » dans la boîte Hostinger.
+    if (email.messageId) {
+      void fetch("/api/inbox/seen", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messageId: email.messageId }),
+      }).catch(() => null);
+    }
+  };
+
+  const sync = async () => {
+    setSyncing(true);
+    setSyncMessage(null);
+    try {
+      const response = await fetch("/api/inbox/sync", { method: "POST" });
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        created?: number;
+        scanned?: number;
+        error?: string;
+      };
+      if (!response.ok || !data.ok) {
+        setSyncMessage(
+          data.error === "imap-not-configured"
+            ? "Boîte IMAP non configurée : renseignez IMAP_PASSWORD (ou SMTP_PASSWORD) dans crm/.env.local."
+            : `Synchronisation impossible : ${data.error ?? response.status}`
+        );
+      } else {
+        await emails.refresh();
+        setSyncMessage(
+          data.created
+            ? `${data.created} nouveau(x) message(s) sur ${data.scanned ?? 0} relevés.`
+            : `${data.scanned ?? 0} message(s) à jour.`
+        );
+      }
+    } catch (cause) {
+      setSyncMessage(String(cause));
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -76,27 +181,27 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
   const sendReply = async () => {
     if (!selected || !reply.trim()) return;
     setSending(true);
-    const created = await emails.create({
-      fromName: "Maison Benali",
-      fromEmail: "contact@maisonbenali.com",
-      toEmail: selected.fromEmail,
-      subject: selected.subject.startsWith("Re:")
-        ? selected.subject
-        : `Re: ${selected.subject}`,
-      snippet: reply.slice(0, 90),
-      body: reply,
-      status: "READ",
-      provider: "resend",
-      threadKey: selected.threadKey ?? selected.id,
-      isOutbound: true,
-      receivedAt: new Date().toISOString(),
-      leadId: selected.leadId,
-    });
-    if (created) {
+    setSyncMessage(null);
+    try {
+      const response = await fetch("/api/inbox/reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: selected.id, body: reply }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        setSyncMessage(`Envoi impossible : ${data.error ?? response.status}`);
+        return;
+      }
+      const created = (await response.json()) as EmailMessage;
       setReply("");
       setSelectedId(created.id);
+      await emails.refresh();
+    } catch (cause) {
+      setSyncMessage(String(cause));
+    } finally {
+      setSending(false);
     }
-    setSending(false);
   };
 
   const thread = selected
@@ -111,17 +216,29 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
       <PageHeader
         eyebrow="Communication"
         title="Boîte de réception"
-        description="Emails entrants (IMAP / Resend / SendGrid) centralisés et convertibles en lead."
+        description="Boîte Hostinger (IMAP / SMTP) : messages relevés, répondus et convertibles en lead depuis le CRM."
         actions={
-          <Pill className="bg-white px-3 py-1.5 text-[11px] text-ink/60 ring-1 ring-ink/10">
-            {emails.items.filter((email) => email.status === "UNREAD").length} non lus
-          </Pill>
+          <div className="flex items-center gap-2">
+            <Pill className="bg-white px-3 py-1.5 text-[11px] text-ink/60 ring-1 ring-ink/10">
+              {emails.items.filter((email) => email.status === "UNREAD").length} non lus
+            </Pill>
+            <Button variant="ghost" size="sm" onClick={sync} disabled={syncing}>
+              <RefreshCw className={cn("size-3.5", syncing && "animate-spin")} />
+              {syncing ? "Synchronisation…" : "Synchroniser"}
+            </Button>
+          </div>
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="flex flex-col rounded-3xl border border-ink/8 bg-white shadow-[0_2px_10px_rgba(18,43,67,0.04)]">
-          <div className="border-b border-ink/8 p-3">
+      {syncMessage ? (
+        <p className="mb-3 rounded-2xl bg-ink/5 px-3 py-2 text-[11.5px] text-ink/60">{syncMessage}</p>
+      ) : null}
+
+      {/* Une seule forme : sur grand écran la carte garde une hauteur fixe, la
+          liste et le lecteur défilent chacun dans leur colonne. */}
+      <div className="grid min-w-0 gap-4 lg:h-[calc(100dvh_-_230px)] lg:min-h-[520px] lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-3xl border border-ink/8 bg-white shadow-[0_2px_10px_rgba(18,43,67,0.04)]">
+          <div className="shrink-0 border-b border-ink/8 p-3">
             <div className="relative">
               <Input
                 value={query}
@@ -150,7 +267,7 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
             </div>
           </div>
 
-          <ul className="max-h-[620px] divide-y divide-ink/5 overflow-y-auto">
+          <ul className="max-h-[620px] min-h-0 min-w-0 flex-1 divide-y divide-ink/5 overflow-y-auto overflow-x-hidden lg:max-h-none">
             {filtered.length === 0 ? (
               <li className="px-4 py-10 text-center text-[12.5px] text-muted">
                 Aucun message dans cette vue.
@@ -209,10 +326,10 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
           </ul>
         </div>
 
-        <div className="rounded-3xl border border-ink/8 bg-white shadow-[0_2px_10px_rgba(18,43,67,0.04)]">
+        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-3xl border border-ink/8 bg-white shadow-[0_2px_10px_rgba(18,43,67,0.04)]">
           {selected ? (
-            <div className="flex h-full flex-col">
-              <div className="border-b border-ink/8 p-4">
+            <div className="flex h-full min-h-0 min-w-0 flex-col">
+              <div className="shrink-0 border-b border-ink/8 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="truncate text-[15px] font-semibold text-ink">
@@ -263,7 +380,7 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
                 </div>
               </div>
 
-              <div className="flex-1 space-y-4 overflow-y-auto p-4">
+              <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden p-4">
                 {(thread.length > 1 ? thread : [selected]).map((message) => (
                   <article
                     key={message.id}
@@ -282,14 +399,12 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
                       <span>{formatDateTime(message.receivedAt)}</span>
                       {message.isOutbound ? <Pill>Réponse</Pill> : null}
                     </div>
-                    <p className="whitespace-pre-line text-[13px] leading-relaxed text-ink/80">
-                      {message.body}
-                    </p>
+                    <EmailBody message={message} />
                   </article>
                 ))}
               </div>
 
-              <div className="border-t border-ink/8 p-4">
+              <div className="shrink-0 border-t border-ink/8 p-4">
                 <div className="mb-2 flex items-center gap-2 text-[11.5px] text-ink/50">
                   <Reply className="size-3.5" />
                   Répondre à {selected.fromEmail}
@@ -300,10 +415,9 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
                   placeholder="Votre réponse…"
                   className="min-h-[92px]"
                 />
-                <div className="mt-2 flex items-center justify-between">
-                  <p className="text-[10.5px] text-ink/40">
-                    Enregistré dans le fil ; l&apos;envoi SMTP/Resend s&apos;active via les variables
-                    d&apos;environnement.
+                <div className="mt-2 flex min-w-0 items-center justify-between gap-3">
+                  <p className="min-w-0 text-[10.5px] text-ink/40">
+                    Envoyé depuis direction@maisonbenali.com via Hostinger (SMTP) et enregistré dans le fil.
                   </p>
                   <Button
                     variant="coral"
@@ -317,7 +431,7 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
               </div>
             </div>
           ) : (
-            <div className="grid h-full min-h-[320px] place-items-center p-8 text-center">
+            <div className="grid h-full min-h-0 place-items-center overflow-y-auto p-8 text-center lg:min-h-[320px]">
               <div>
                 <InboxIcon className="mx-auto mb-3 size-8 text-ink/20" />
                 <p className="text-[13px] font-medium text-ink/60">Sélectionnez un message</p>

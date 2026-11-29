@@ -16,44 +16,50 @@ export default async function LoginPage({
   const target = next && next.startsWith("/") ? next : "/admin";
 
   return (
-    <main className="flex min-h-[100dvh] flex-col items-center overflow-hidden bg-cream lg:justify-center lg:bg-[#0c2136] lg:py-10">
-      {/* Une seule composition, du mobile au desktop : photo entière bord à bord,
-          logo blanc complet, arc doux de la maison, formulaire posé dessus. */}
-      <div className="flex min-h-0 w-full flex-1 flex-col lg:max-w-[470px] lg:flex-none lg:overflow-hidden lg:rounded-[34px] lg:shadow-[0_44px_100px_-42px_rgba(0,0,0,0.7)]">
-        <div className="relative aspect-[1184/880] w-full shrink-0 overflow-hidden bg-graphite">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/login-hero-wide.jpg"
-            alt="Résidence balnéaire Maison Benali à Agadir"
-            className="relative z-[1] h-full w-full object-cover"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-0 z-[2] bg-gradient-to-b from-graphite/40 via-transparent to-graphite/75"
-          />
-          <div className="absolute inset-x-0 bottom-[72px] z-[3] flex flex-col items-center px-6 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/maison-benali-logo-all-white.svg"
-              alt="Maison Benali"
-              width={220}
-              height={54}
-              className="h-auto w-[210px] drop-shadow-[0_2px_16px_rgba(0,0,0,0.55)] lg:w-[230px]"
-            />
-            <p className="mt-2 font-script text-[13px] leading-none text-white/75">Espace CRM</p>
-          </div>
-        </div>
+    <main className="fixed inset-0 overflow-hidden overscroll-none bg-graphite">
+      {/* Photo plein écran : zoom arrière à l'ouverture */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/login-hero.jpg"
+          alt="Immeuble contemporain — Maison Benali"
+          className="login-hero absolute inset-0 h-full w-full object-cover"
+        />
+        <span
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-b from-graphite/45 via-graphite/10 to-graphite/70 lg:bg-gradient-to-r lg:from-graphite/25 lg:via-transparent lg:to-graphite/45"
+        />
+      </div>
 
-        <div className="relative z-10 -mt-8 flex min-h-0 flex-1 flex-col [filter:drop-shadow(0_-16px_28px_rgba(18,43,67,0.28))]">
-          {/* Arche douce de la maison : ellipse très large, épaules hors cadre */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -top-[28px] left-1/2 h-[120px] w-[130%] -translate-x-1/2 rounded-[50%] bg-white"
-          />
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-white px-5 pb-6 pt-10 lg:px-8 lg:pb-8 lg:pt-12">
-            <div className="mx-auto flex w-full max-w-[420px] flex-col">
-              <LoginForm next={target} framed={false} compact />
+      {/* Volet blanc : monte du bas sur mobile, arrive de la gauche sur desktop */}
+      <div className="login-panel absolute inset-x-0 bottom-0 top-[32dvh] bg-white lg:inset-y-0 lg:left-0 lg:right-auto lg:top-0 lg:w-[54%]">
+        {/* Arche douce horizontale (mobile) */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -top-[68px] left-1/2 h-[136px] w-[150%] -translate-x-1/2 rounded-[50%] bg-white lg:hidden"
+        />
+
+        {/* Arche douce verticale (desktop) */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-[120px] top-1/2 hidden h-[150%] w-[240px] -translate-y-1/2 rounded-[50%] bg-white lg:block"
+        />
+
+        <div className="relative flex h-full w-full flex-col items-center justify-center px-6 pb-8 pt-12 sm:px-10 lg:px-14 lg:py-16">
+          <div className="login-stagger w-full max-w-[440px]">
+            <div className="mb-9 flex flex-col items-center text-center lg:mb-8">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/maison-benali-logo.svg"
+                alt="Maison Benali"
+                width={220}
+                height={54}
+                className="h-auto w-[214px] lg:w-[220px]"
+              />
+              <span aria-hidden className="mt-4 block h-px w-16 bg-ink/10 lg:mt-6 lg:mx-0" />
             </div>
+
+            <LoginForm next={target} framed={false} compact />
           </div>
         </div>
       </div>

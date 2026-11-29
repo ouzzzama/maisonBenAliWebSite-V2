@@ -7,6 +7,178 @@
   background: var(--color-cream, #f7f5ef);
 }
 
+/* ==========================================================================
+   MARCHÉ BENALI CARS — le ciel de la photo derrière le contenu, la route
+   en bandeau juste avant le footer
+
+   Le contenu (hero, cartes, services, rappel) occupe uniquement la partie
+   « ciel » de la photo ; la partie « terre » (collines, route, Mustangs) est
+   une bande pleine largeur, jamais recouverte, collée au footer qu'elle
+   rejoint par l'arche douce du site.
+   ========================================================================== */
+.cars-market {
+  background-color: #d9e0e7;
+  background-image: none;
+}
+
+/* La photo est le fond de toute la page, telle quelle : 100 % de la largeur,
+   hauteur naturelle, calée sur le bas de la page, donc son dernier pixel
+   touche le footer. Aucun recadrage, aucun étirement.
+   Quand la page est plus haute que la photo (mobile), le ciel de la photo est
+   prolongé vers le haut avec sa teinte exacte (#B6BEC9) : aucune couture.
+   Quand la photo est plus haute que le contenu (desktop), la page prend au
+   minimum sa hauteur pour ne rien couper. */
+.cars-market main.main-field {
+  position: relative;
+  z-index: 10;
+  isolation: isolate;
+  background-color: #b6bec9;
+  background-image: url("../images/innerpage/cars/benali-cars-bg-mobile.webp");
+  background-position: center bottom;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  /* Jamais plus court que la photo verticale (ratio 1920 × 16192). */
+  min-height: calc(100vw * 8.4333);
+  /* Réserve la bande « route » (11,7 % de la photo) sous le dernier bloc,
+     pour que le contenu reste dans le ciel. */
+  padding-bottom: calc(99vw + 24px);
+  -webkit-clip-path: var(--mb-arch);
+  clip-path: var(--mb-arch);
+  /* Remonte le footer sous la photo pour dessiner l'arche douce. */
+  margin-bottom: calc(-1 * var(--mb-curve, 46px) - 2px);
+}
+
+/* La bande « collines + route » occupe les 19,7 % du bas de la photo. */
+.cars-market .cars-earth-gap {
+  display: none;
+}
+
+/* Desktop : la photo large (1920 × 5916), entière, en pleine largeur.
+   Le contenu remplit le ciel : la grille des véhicules s'étire pour occuper
+   l'espace disponible et la page se termine au pied des montagnes. */
+@media (min-width: 768px) {
+  .cars-market main.main-field {
+    background-image: url("../images/innerpage/cars/benali-cars-bg.webp");
+    /* Plus haute que le contenu : la page suit sa hauteur naturelle. */
+    min-height: calc(100vw * 3.0813);
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Espace réservé aux montagnes et à la route, en bas de la photo. */
+  .cars-market .cars-earth-gap {
+    display: block;
+    flex: 0 0 auto;
+    height: calc(100vw * 0.61);
+  }
+
+  /* Les cartes remplissent le ciel depuis le hero, à leur taille naturelle ;
+     la pagination et les services les suivent, et le bloc de rappel est
+     repoussé au bas de la page, juste au-dessus des montagnes et du footer. */
+  .cars-market .cars-section:not(.cars-section--tight) {
+    flex: 0 0 auto;
+    padding: 40px 0;
+  }
+
+  .cars-market .cars-section:not(.cars-section--tight) .cars-wrap {
+    width: 100%;
+  }
+
+  /* Le rappel orange ferme la page, juste au-dessus du footer : la marge basse
+     laisse l'arche du footer se dessiner sous la carte. */
+  .cars-market .cars-section--tight {
+    margin-top: auto;
+    padding: 0 0 112px;
+  }
+}
+
+/* Hero posé sur le ciel de la photo : texte encre, lisible sans voile opaque. */
+.cars-market .cars-hero {
+  background: transparent;
+  color: #122b43;
+  padding: clamp(120px, 15vw, 200px) 0 clamp(30px, 5vw, 60px);
+}
+
+/* Les sections laissent voir la photo : seules les cartes sont opaques. */
+.cars-market .cars-section {
+  background: transparent;
+}
+
+.cars-market .cars-hero::before {
+  content: none;
+}
+
+.cars-market .cars-hero h1 {
+  color: #0c2136;
+}
+
+.cars-market .cars-hero h1 em {
+  color: #d63a31;
+}
+
+.cars-market .cars-hero p.cars-hero__lead {
+  color: rgba(18, 43, 67, 0.82);
+}
+
+.cars-market .cars-hero__points {
+  color: #122b43;
+}
+
+.cars-market .cars-hero__points i {
+  color: #d63a31;
+}
+
+.cars-market .cars-hero .cars-btn--ghost {
+  border-color: rgba(18, 43, 67, 0.28);
+  color: #122b43 !important;
+}
+
+.cars-market .cars-hero .cars-btn--ghost:hover {
+  background: #122b43;
+  border-color: #122b43;
+  color: #ffffff !important;
+}
+
+/* Cartes et services restent les mêmes, légèrement translucides sur la photo. */
+.cars-market .car-card,
+.cars-market .cars-service {
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+@media (max-width: 767.98px) {
+  /* Les deux boutons du hero (et du rappel) tiennent sur une seule ligne. */
+  .cars-market .cars-actions {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  /* Dans le rappel, le groupe prend toute la largeur de la carte. */
+  .cars-market .cars-cta .cars-actions {
+    width: 100%;
+  }
+
+  .cars-market .cars-actions .cars-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .cars-market .cars-actions .cars-btn i {
+    font-size: 11px;
+  }
+
+  /* Une seule colonne de cartes sur mobile. */
+  .cars-market .cars-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
 .cars-wrap {
   width: 100%;
   max-width: 1180px;
@@ -178,6 +350,55 @@
   gap: 26px;
 }
 
+/* Pagination de la flotte sous la grille. */
+.cars-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 34px;
+}
+
+.cars-pagination[hidden] {
+  display: none;
+}
+
+.cars-page__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 43, 67, 0.12);
+  background: rgba(255, 255, 255, 0.96);
+  color: #122b43;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.cars-page__btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(239, 69, 59, 0.45);
+  color: #ef453b;
+}
+
+.cars-page__btn.is-active {
+  background: #122b43;
+  border-color: #122b43;
+  color: #ffffff;
+}
+
+.cars-page__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .car-card {
   display: flex;
   flex-direction: column;
@@ -334,8 +555,10 @@
 
 /* -------------------------------------------------------------------- cta -- */
 .cars-cta {
+  position: relative;
+  overflow: hidden;
   border-radius: 30px;
-  background: #0c2136;
+  background: linear-gradient(118deg, #f4722b 0%, #ef453b 54%, #d63a31 100%);
   color: #ffffff;
   padding: 48px 40px;
   display: flex;
@@ -343,6 +566,51 @@
   align-items: center;
   justify-content: space-between;
   gap: 22px;
+  box-shadow: 0 30px 60px -34px rgba(214, 58, 49, 0.65);
+}
+
+/* Halo chaud, dans l'esprit des dégradés dorés du site. */
+.cars-cta::before {
+  content: "";
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 170, 0.45), rgba(255, 214, 170, 0) 68%);
+  pointer-events: none;
+}
+
+.cars-cta > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sur le fond orange, le bouton principal passe en blanc. */
+.cars-cta .cars-btn {
+  background: #ffffff;
+  color: #d63a31 !important;
+  border-color: #ffffff;
+  box-shadow: 0 14px 26px -16px rgba(83, 20, 14, 0.6);
+}
+
+.cars-cta .cars-btn:hover {
+  background: #0c2136;
+  color: #ffffff !important;
+  border-color: #0c2136;
+}
+
+.cars-cta .cars-btn--ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #ffffff !important;
+  box-shadow: none;
+}
+
+.cars-cta .cars-btn--ghost:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #d63a31 !important;
 }
 
 .cars-cta h2 {
@@ -356,7 +624,7 @@
   margin: 8px 0 0;
   font-size: 13.5px;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.66);
+  color: rgba(255, 255, 255, 0.88);
   max-width: 520px;
 }
 
@@ -1124,4 +1392,66 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   color: #ff8a72;
+}
+
+/* ---------------------------------------------------------------------------
+   Fiche véhicule — reprend les composants de la page produit immobilière
+   (.bp-page : hero scindé, engagements, onglets « Découvrir », carte).
+   Seuls les raccords propres à la fiche voiture sont ajoutés ici.
+   ------------------------------------------------------------------------ */
+.cars-page .car-detail--bp {
+  padding: 0;
+  background: #ffffff;
+}
+
+.bp-page--car .car-breadcrumb {
+  margin: 0 0 20px;
+}
+
+.bp-page--car .bp-hero-copy p {
+  margin-bottom: 20px;
+}
+
+.bp-page--car .bp-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.bp-page--car .bp-hero-actions .bp-plan-cta {
+  margin-top: 0;
+}
+
+.bp-page--car .bp-ghost-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border: 1px solid rgba(18, 43, 67, 0.18);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #122b43;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.bp-page--car .bp-ghost-cta:hover {
+  background: #122b43;
+  border-color: #122b43;
+  color: #ffffff;
+}
+
+.bp-page--car .bp-plan-tab {
+  font-family: inherit;
+}
+
+@media (max-width: 575.98px) {
+  .bp-page--car .bp-hero-actions .bp-plan-cta,
+  .bp-page--car .bp-ghost-cta {
+    width: 100%;
+  }
 }

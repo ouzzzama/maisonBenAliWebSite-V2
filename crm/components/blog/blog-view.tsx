@@ -11,9 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/field";
 import { ImageUploadButton } from "@/components/ui/image-upload";
+import { CollectionTable } from "@/components/ui/collection-table";
+import { ViewSwitch, type CollectionView } from "@/components/ui/view-switch";
 import { postSchema, type PostInput } from "@/lib/validators";
 import type { Post } from "@/lib/demo-data";
 import { resolveImage } from "@/lib/images";
+import { formatDate } from "@/lib/utils";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
 
@@ -33,6 +36,8 @@ export function BlogView({ initial }: { initial: Post[] }) {
   const [query, setQuery] = React.useState("");
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Post | null>(null);
+  /* Blocs = cartes d'articles, Liste = tableau de tous les champs. */
+  const [view, setView] = React.useState<CollectionView>("cards");
 
   const form = useForm<PostInput>({
     resolver: zodForm(postSchema),
@@ -129,7 +134,36 @@ export function BlogView({ initial }: { initial: Post[] }) {
         filters={[]}
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <ViewSwitch value={view} onChange={setView} />
+      </div>
+
+      {view === "list" ? (
+        <CollectionTable
+          rows={filtered}
+          getKey={(row) => row.id}
+          empty="Aucun article pour cette recherche."
+          onOpen={openEdit}
+          columns={[
+            {
+              label: "Article",
+              value: (row) => (
+                <span className="block min-w-0">
+                  <span className="block truncate font-medium text-ink">{row.title}</span>
+                  <span className="block truncate text-[11.5px] text-muted">{row.slug}</span>
+                </span>
+              ),
+            },
+            { label: "Catégorie", value: (row) => row.category },
+            { label: "Lecture", value: (row) => `${row.readMinutes} min` },
+            { label: "Année", value: (row) => row.year },
+            { label: "Statut", value: (row) => (row.published ? "Publié" : "Brouillon") },
+            { label: "Créé le", value: (row) => formatDate(row.createdAt) },
+          ]}
+        />
+      ) : null}
+
+      <div className={view === "list" ? "hidden" : "grid gap-4 md:grid-cols-2 xl:grid-cols-3"}>
         {filtered.map((post) => (
           <article
             key={post.id}
@@ -270,7 +304,7 @@ export function BlogView({ initial }: { initial: Post[] }) {
             Publier immédiatement sur le site
           </label>
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>

@@ -432,7 +432,7 @@ export function CarsView({
                 )}
               </span>
             </p>
-            <div className="flex items-center gap-2">
+            <div className="crm-form-actions flex items-center justify-end gap-2">
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
                 Annuler
               </Button>

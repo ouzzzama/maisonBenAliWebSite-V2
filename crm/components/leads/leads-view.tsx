@@ -256,22 +256,22 @@ export function LeadsView({ initial }: { initial: Lead[] }) {
           { key: "interest", label: "Intérêt", options: INTEREST_OPTIONS },
         ]}
         extra={
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2">
             <Input
               type="date"
               value={filters.from}
               onChange={(event) =>
                 setFilters((current) => ({ ...current, from: event.target.value }))
               }
-              className="h-10 w-auto text-[12px]"
+              className="h-10 min-w-0 flex-1 text-[12px] lg:w-auto lg:flex-none"
               aria-label="Depuis"
             />
-            <span className="text-[11px] text-ink/35">→</span>
+            <span className="shrink-0 text-[11px] text-ink/35">→</span>
             <Input
               type="date"
               value={filters.to}
               onChange={(event) => setFilters((current) => ({ ...current, to: event.target.value }))}
-              className="h-10 w-auto text-[12px]"
+              className="h-10 min-w-0 flex-1 text-[12px] lg:w-auto lg:flex-none"
               aria-label="Jusqu'au"
             />
           </div>
@@ -366,7 +366,7 @@ export function LeadsView({ initial }: { initial: Lead[] }) {
             <Textarea {...form.register("notes")} placeholder="Contexte, besoins, prochaine étape…" />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>

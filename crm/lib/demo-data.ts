@@ -67,9 +67,13 @@ export type EmailMessage = {
   subject: string;
   snippet: string | null;
   body: string;
+  /** Corps HTML d'origine, rendu tel que dans la webmail quand il existe. */
+  html?: string | null;
   status: EmailStatus;
   provider: string;
   threadKey: string | null;
+  messageId?: string | null;
+  inReplyTo?: string | null;
   isOutbound: boolean;
   receivedAt: string;
   leadId: string | null;
@@ -130,6 +134,25 @@ export type Project = {
   milestones: Milestone[];
   coverUrl: string | null;
   clientId: string | null;
+};
+
+/* ---------------------------------------------------- ressources humaines */
+
+export type TaskPole = "COMMERCIAL" | "RECEPTION" | "STOCK";
+export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
+export type TaskPriority = "LOW" | "NORMAL" | "HIGH";
+
+/** Tâche assignée à un membre de l'équipe, rangée par pôle. */
+export type Task = {
+  id: string;
+  title: string;
+  description: string | null;
+  pole: TaskPole;
+  assignee: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueAt: string | null;
+  createdAt: string;
 };
 
 export type Transaction = {
@@ -1007,7 +1030,9 @@ type PrismaModelName =
   | "shopItem"
   | "marketplaceListing"
   | "post"
-  | "vehicle";
+  | "vehicle"
+  | "task"
+  | "announcement";
 
 export type Product = {
   id: string;
@@ -1398,6 +1423,144 @@ export const demoVehicles: Vehicle[] = [
   },
 ];
 
+/* ------------------------------------------------ bandeau d'annonce site -- */
+
+/** Un message défilant du bandeau : un titre et un détail. */
+export type AnnouncementItem = { title: string; detail: string };
+
+/** Bandeau orange de l'accueil, piloté depuis CRM → Bandeau du site. */
+export type Announcement = {
+  id: string;
+  active: boolean;
+  badge: string;
+  ctaLabel: string;
+  ctaHref: string;
+  items: AnnouncementItem[];
+  updatedAt: string;
+};
+
+/** Valeurs d'origine : elles s'éditent dans le CRM, pas dans le HTML. */
+export const demoAnnouncements: Announcement[] = [
+  {
+    id: "ann_default",
+    active: true,
+    badge: "Best seller",
+    ctaLabel: "Voir les lancements",
+    ctaHref: "proprietes-projets",
+    items: [
+      { title: "Alerte nouveaux projets", detail: "Agadir & Taghazout Bay" },
+      { title: "Villas contemporaines", detail: "piscines privées en Baie d'Agadir" },
+      { title: "Investissement clé en main", detail: "conciergerie 360°" },
+      { title: "Estimation gratuite", detail: "réponse sous 24 h" },
+    ],
+    updatedAt: new Date().toISOString(),
+  },
+];
+
+/* ------------------------------------------------------- tâches de l'équipe */
+
+const demoTasks: Task[] = [
+  {
+    id: "tk_commercial_relances",
+    title: "Relancer les 3 leads VEFA de la semaine",
+    description: "Appels du mardi : Mme Tazi, M. El Amrani et le cabinet Al Baraka.",
+    pole: "COMMERCIAL",
+    assignee: "Salma Idrissi",
+    status: "IN_PROGRESS",
+    priority: "HIGH",
+    dueAt: isoIn(2, 10),
+    createdAt: iso(2, 9),
+  },
+  {
+    id: "tk_commercial_mandats",
+    title: "Envoyer les mandats de vente à Maître Alami",
+    description: "Villa Founty Beach et Penthouse Marina Panorama, signatures à récupérer.",
+    pole: "COMMERCIAL",
+    assignee: "Salma Idrissi",
+    status: "TODO",
+    priority: "NORMAL",
+    dueAt: isoIn(4, 12),
+    createdAt: iso(1, 15),
+  },
+  {
+    id: "tk_commercial_brochure",
+    title: "Préparer la brochure Marina Panorama",
+    description: "Plans, photos et grille de prix pour les visites du week-end.",
+    pole: "COMMERCIAL",
+    assignee: "Fouad Benali",
+    status: "DONE",
+    priority: "LOW",
+    dueAt: iso(1, 18),
+    createdAt: iso(9, 11),
+  },
+  {
+    id: "tk_reception_visites",
+    title: "Accueillir les visites de la Baie des Palmiers",
+    description: "Deux familles samedi à 10 h, prévoir les plans et les clés de la villa.",
+    pole: "RECEPTION",
+    assignee: "Yassine Amrani",
+    status: "TODO",
+    priority: "NORMAL",
+    dueAt: isoIn(3, 10),
+    createdAt: iso(1, 16),
+  },
+  {
+    id: "tk_reception_duster",
+    title: "Remise des clés Duster à l'aéroport 14 h",
+    description: "Vol de Mme Cherkaoui, plein d'essence et siège bébé à vérifier.",
+    pole: "RECEPTION",
+    assignee: "Yassine Amrani",
+    status: "IN_PROGRESS",
+    priority: "HIGH",
+    dueAt: isoIn(0, 14),
+    createdAt: iso(3, 9),
+  },
+  {
+    id: "tk_reception_airbnb",
+    title: "Rappeler les réservations Airbnb en attente",
+    description: "Trois demandes de séjour à confirmer avant la fin de la journée.",
+    pole: "RECEPTION",
+    assignee: "Yassine Amrani",
+    status: "TODO",
+    priority: "NORMAL",
+    dueAt: isoIn(1, 17),
+    createdAt: iso(2, 8),
+  },
+  {
+    id: "tk_stock_inventaire",
+    title: "Inventaire mensuel de la villa Founty",
+    description: "Linge, vaisselle et équipements de la conciergerie à recompler.",
+    pole: "STOCK",
+    assignee: "Nadia Bennis",
+    status: "TODO",
+    priority: "NORMAL",
+    dueAt: isoIn(5, 11),
+    createdAt: iso(4, 10),
+  },
+  {
+    id: "tk_stock_photos",
+    title: "Mettre à jour les photos du Penthouse Marina",
+    description: "Nouveau shooting terrasse et vue port, à publier sur la fiche bien.",
+    pole: "STOCK",
+    assignee: "Nadia Bennis",
+    status: "IN_PROGRESS",
+    priority: "LOW",
+    dueAt: isoIn(7, 15),
+    createdAt: iso(5, 14),
+  },
+  {
+    id: "tk_stock_vefa",
+    title: "Vérifier la publication des biens VEFA",
+    description: "Contrôler les fiches Taghazout Bay et les mettre en avant sur le site.",
+    pole: "STOCK",
+    assignee: "Nadia Bennis",
+    status: "DONE",
+    priority: "HIGH",
+    dueAt: iso(0, 9),
+    createdAt: iso(6, 9),
+  },
+];
+
 export const demoData = {
   leads: demoLeads,
   products: demoProducts,
@@ -1412,6 +1575,8 @@ export const demoData = {
   media: demoMedia,
   emails: demoEmails,
   vehicles: demoVehicles,
+  announcements: demoAnnouncements,
+  tasks: demoTasks,
   scope: {
     leads: "lead",
     clients: "client",
@@ -1426,6 +1591,8 @@ export const demoData = {
     posts: "post",
     marketplaces: "marketplaceListing",
     vehicles: "vehicle",
+    announcements: "announcement",
+    tasks: "task",
   } as Record<string, PrismaModelName>,
 };
 

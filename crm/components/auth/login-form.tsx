@@ -90,11 +90,11 @@ export function LoginForm({
 
   return (
     <div
-      className={
+      className={`login-stagger ${
         framed
           ? "rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_24px_60px_-40px_rgba(18,43,67,0.55)] sm:p-8"
           : "p-0"
-      }
+      }`}
     >
       {step === "credentials" ? (
         <>
@@ -162,7 +162,7 @@ export function LoginForm({
             </button>
           </form>
 
-          <p className="mt-3 text-[10.5px] leading-relaxed text-ink/35">
+          <p className="mt-3 text-[10.5px] leading-relaxed text-ink/35 [@media(max-height:650px)]:hidden">
             Toute tentative est limitée à 6 essais par tranche de 10 minutes.
           </p>
         </>

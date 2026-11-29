@@ -14,6 +14,8 @@ import { FieldError, Input, Label, Select } from "@/components/ui/field";
 import { mediaSchema, type MediaInput } from "@/lib/validators";
 import type { MediaAsset } from "@/lib/demo-data";
 import { PAGE_SLOT_LABEL, cn, formatDate } from "@/lib/utils";
+import { CollectionTable } from "@/components/ui/collection-table";
+import { ViewSwitch, type CollectionView } from "@/components/ui/view-switch";
 import { resolveImage } from "@/lib/images";
 import { uploadImage } from "@/lib/upload-client";
 
@@ -35,6 +37,8 @@ export function MediaView({ initial }: { initial: MediaAsset[] }) {
   const [filters, setFilters] = React.useState({ pageSlot: "" });
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<MediaAsset | null>(null);
+  /* Blocs = vignettes de la médiathèque, Liste = tableau de toutes les métadonnées. */
+  const [view, setView] = React.useState<CollectionView>("cards");
   const [preview, setPreview] = React.useState<string | null>(null);
   const [uploading, setUploading] = React.useState(false);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
@@ -206,7 +210,47 @@ export function MediaView({ initial }: { initial: MediaAsset[] }) {
         filters={[{ key: "pageSlot", label: "Emplacement", options: SLOT_OPTIONS }]}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <ViewSwitch value={view} onChange={setView} />
+      </div>
+
+      {view === "list" ? (
+        <CollectionTable
+          rows={filtered}
+          getKey={(row) => row.id}
+          empty="Aucun média pour cette recherche."
+          onOpen={openEdit}
+          columns={[
+            {
+              label: "Fichier",
+              value: (row) => (
+                <span className="block min-w-0">
+                  <span className="block truncate font-medium text-ink">{row.filename}</span>
+                  <span className="block truncate text-[11.5px] text-muted">{row.alt ?? row.url}</span>
+                </span>
+              ),
+            },
+            { label: "Emplacement", value: (row) => PAGE_SLOT_LABEL[row.pageSlot] ?? row.pageSlot },
+            {
+              label: "Dimensions",
+              value: (row) =>
+                row.width && row.height ? `${row.width} × ${row.height}` : "—",
+            },
+            {
+              label: "Poids",
+              value: (row) => (row.size ? `${Math.round(row.size / 1024)} Ko` : "—"),
+            },
+            { label: "Statut", value: (row) => (row.active ? "Actif" : "Inactif") },
+            { label: "Ajouté le", value: (row) => formatDate(row.createdAt) },
+          ]}
+        />
+      ) : null}
+
+      <div
+        className={
+          view === "list" ? "hidden" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        }
+      >
         {filtered.map((asset) => (
           <article
             key={asset.id}
@@ -375,7 +419,7 @@ export function MediaView({ initial }: { initial: MediaAsset[] }) {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>

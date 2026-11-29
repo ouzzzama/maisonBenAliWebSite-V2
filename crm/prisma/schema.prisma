@@ -147,9 +147,13 @@ model EmailMessage {
   subject    String
   snippet    String?
   body       String      @db.Text
+  /// Corps HTML d'origine (rendu dans l'inbox comme la webmail Hostinger).
+  html       String?     @db.Text
   status     EmailStatus @default(UNREAD)
   provider   String      @default("imap") // imap | resend | sendgrid | manual
   threadKey  String? // groups a conversation (References / In-Reply-To)
+  messageId  String? @unique // en-tête Message-ID de la boîte Hostinger
+  inReplyTo  String? // en-tête In-Reply-To
   isOutbound Boolean     @default(false)
   receivedAt DateTime    @default(now())
   readAt     DateTime?
@@ -258,6 +262,21 @@ model Vehicle {
   updatedAt      DateTime @updatedAt
 
   @@index([published, sortOrder])
+}
+
+/* ------------------------------------------------------- bandeau annonce -- */
+
+/** Bandeau orange de l'accueil : une seule ligne, éditée depuis le CRM. */
+model Announcement {
+  id        String   @id @default(cuid())
+  active    Boolean  @default(true)
+  badge     String   @default("Best seller")
+  ctaLabel  String   @default("Voir les lancements")
+  ctaHref   String   @default("proprietes-projets")
+  /// [{ title, detail }] — messages qui défilent dans le bandeau.
+  items     Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 /* ------------------------------------------------------------- projects -- */
@@ -457,4 +476,20 @@ model Post {
   updatedAt   DateTime @updatedAt
 
   @@index([published, sortOrder])
+}
+
+/// Tâches de l'équipe (ressources humaines) : commercial, réception, stock.
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?   @db.Text
+  pole        String    @default("COMMERCIAL") // COMMERCIAL | RECEPTION | STOCK
+  assignee    String    @default("")
+  status      String    @default("TODO") // TODO | IN_PROGRESS | DONE
+  priority    String    @default("NORMAL") // LOW | NORMAL | HIGH
+  dueAt       DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([pole, status])
 }

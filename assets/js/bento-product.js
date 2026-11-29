@@ -299,14 +299,16 @@
             '<span data-lead-caption>' + esc(LEAD_LABELS[0]) + "</span>" +
           "</p>",
           '<div class="bp-lead-dots" role="group" aria-label="Galerie photos du bien">' + dots + "</div>",
-          total > 1
-            ? '<div class="bp-lead-nav">' +
-                '<button type="button" class="bp-lead-arrow" data-lead-step="-1" aria-label="Photo précédente">' +
+          '<div class="bp-lead-nav">' +
+            '<button type="button" class="bp-lead-arrow bp-lead-expand" data-lead-fullscreen aria-label="Voir la photo en plein écran" aria-haspopup="dialog">' +
+              '<i class="fas fa-expand" aria-hidden="true"></i></button>' +
+            (total > 1
+              ? '<button type="button" class="bp-lead-arrow" data-lead-step="-1" aria-label="Photo précédente">' +
                   '<i class="fas fa-chevron-left" aria-hidden="true"></i></button>' +
                 '<button type="button" class="bp-lead-arrow" data-lead-step="1" aria-label="Photo suivante">' +
-                  '<i class="fas fa-chevron-right" aria-hidden="true"></i></button>' +
-              "</div>"
-            : "",
+                  '<i class="fas fa-chevron-right" aria-hidden="true"></i></button>'
+              : "") +
+          "</div>",
         "</div>",
       "</article>"
     ].join("");
@@ -730,6 +732,8 @@
     var timer = null;
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    wireLeadLightbox(lead, imgs);
+
     if (imgs.length < 2) return;
 
     function show(target) {
@@ -806,7 +810,132 @@
     start();
   }
 
+  /* Plein écran : la photo courante s'ouvre en grand, avec flèches, clavier,
+     balayage et fermeture par Échap ou clic sur le fond. */
+  function wireLeadLightbox(lead, imgs) {
+    var trigger = lead.querySelector("[data-lead-fullscreen]");
+    if (!trigger || !imgs.length) return;
+
+    var overlay = null;
+    var view = null;
+    var counter = null;
+    var prevBtn = null;
+    var nextBtn = null;
+    var closeBtn = null;
+    var index = 0;
+    var lastFocus = null;
+    var touchX = null;
+
+    function activeIndex() {
+      for (var i = 0; i < imgs.length; i += 1) {
+        if (imgs[i].classList.contains("is-active")) return i;
+      }
+      return 0;
+    }
+
+    function render() {
+      var total = imgs.length;
+      index = (index + total) % total;
+      view.setAttribute("src", imgs[index].getAttribute("src"));
+      view.setAttribute("alt", imgs[index].getAttribute("alt") || "");
+      counter.textContent =
+        LEAD_LABELS[index % LEAD_LABELS.length] + " · " + (index + 1) + " / " + total;
+      var multiple = total > 1;
+      prevBtn.hidden = !multiple;
+      nextBtn.hidden = !multiple;
+    }
+
+    function move(delta) {
+      index += delta;
+      render();
+    }
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        move(1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        move(-1);
+      }
+    }
+
+    function open() {
+      if (!overlay) build();
+      index = activeIndex();
+      render();
+      lastFocus = document.activeElement;
+      overlay.hidden = false;
+      document.documentElement.classList.add("bp-lightbox-open");
+      window.requestAnimationFrame(function () {
+        overlay.classList.add("is-open");
+      });
+      document.addEventListener("keydown", onKey);
+      closeBtn.focus();
+    }
+
+    function close() {
+      if (!overlay || overlay.hidden) return;
+      overlay.classList.remove("is-open");
+      document.documentElement.classList.remove("bp-lightbox-open");
+      document.removeEventListener("keydown", onKey);
+      window.setTimeout(function () {
+        if (!overlay.classList.contains("is-open")) overlay.hidden = true;
+      }, 240);
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    function build() {
+      overlay = document.createElement("div");
+      overlay.className = "bp-lightbox";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "Photo en plein écran");
+      overlay.hidden = true;
+      overlay.innerHTML =
+        '<button type="button" class="bp-lightbox-close" aria-label="Fermer la photo en plein écran">' +
+          '<i class="fas fa-times" aria-hidden="true"></i></button>' +
+        '<button type="button" class="bp-lightbox-arrow bp-lightbox-prev" aria-label="Photo précédente">' +
+          '<i class="fas fa-chevron-left" aria-hidden="true"></i></button>' +
+        '<figure class="bp-lightbox-figure">' +
+          '<img class="bp-lightbox-img" alt="">' +
+          '<figcaption class="bp-lightbox-count" aria-live="polite"></figcaption>' +
+        "</figure>" +
+        '<button type="button" class="bp-lightbox-arrow bp-lightbox-next" aria-label="Photo suivante">' +
+          '<i class="fas fa-chevron-right" aria-hidden="true"></i></button>';
+      document.body.appendChild(overlay);
+
+      view = overlay.querySelector(".bp-lightbox-img");
+      counter = overlay.querySelector(".bp-lightbox-count");
+      prevBtn = overlay.querySelector(".bp-lightbox-prev");
+      nextBtn = overlay.querySelector(".bp-lightbox-next");
+      closeBtn = overlay.querySelector(".bp-lightbox-close");
+
+      closeBtn.addEventListener("click", close);
+      prevBtn.addEventListener("click", function () { move(-1); });
+      nextBtn.addEventListener("click", function () { move(1); });
+      overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) close();
+      });
+      overlay.addEventListener("touchstart", function (event) {
+        touchX = event.changedTouches[0].clientX;
+      }, { passive: true });
+      overlay.addEventListener("touchend", function (event) {
+        if (touchX === null) return;
+        var delta = event.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(delta) > 45) move(delta < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+
+    trigger.addEventListener("click", open);
+  }
+
   /* ------------------------------------------------------------------ build */
+
   /* Le gabarit statique de la fiche projet a été supprimé : la page n'est plus
      qu'un conteneur vide que ce script remplit avec les données du CRM. */
   function ensurePage() {

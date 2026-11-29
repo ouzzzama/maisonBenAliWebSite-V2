@@ -25,7 +25,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { ImageUploadButton } from "@/components/ui/image-upload";
 import { projectSchema, type ProjectInput } from "@/lib/validators";
-import type { Milestone, Project } from "@/lib/demo-data";
+import type { Project } from "@/lib/demo-data";
+import { MilestonesEditor, type MilestoneDraft } from "@/components/projects/milestones-editor";
 import {
   PROJECT_STATUS_LABEL,
   byPosition,
@@ -33,6 +34,7 @@ import {
   formatDate,
   formatMAD,
   toInputDate,
+  toneFor,
 } from "@/lib/utils";
 
 const STATUS_OPTIONS = Object.entries(PROJECT_STATUS_LABEL).map(([value, label]) => ({
@@ -69,15 +71,13 @@ const emptyProject: ProjectInput = {
   coverUrl: "",
 };
 
-const milestonesToText = (milestones: Milestone[]) =>
-  milestones.map((milestone) => `${milestone.title} | ${toInputDate(milestone.dueAt)}`).join("\n");
-
 export function ProjectsView({ initial }: { initial: Project[] }) {
   const projects = useCollection<Project>("/api/projects", initial);
   const [query, setQuery] = React.useState("");
   const [filters, setFilters] = React.useState({ status: "" });
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Project | null>(null);
+  const [milestonesDraft, setMilestonesDraft] = React.useState<MilestoneDraft[]>([]);
   /* glisser-déposer au pointeur : la carte suit la souris, opaque, inclinée */
   const [drag, setDrag] = React.useState<DragState | null>(null);
   const [dropTarget, setDropTarget] = React.useState<DropTarget | null>(null);
@@ -100,6 +100,7 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
 
   const openCreate = () => {
     setEditing(null);
+    setMilestonesDraft([]);
     form.reset(emptyProject);
     setOpen(true);
   };
@@ -114,21 +115,27 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
       startsAt: project.startsAt ? toInputDate(project.startsAt) : "",
       endsAt: project.endsAt ? toInputDate(project.endsAt) : "",
       tags: (project.tags ?? []).join(", "),
-      milestones: milestonesToText(project.milestones ?? []),
+      milestones: "",
       coverUrl: project.coverUrl ?? "",
     });
+    setMilestonesDraft(
+      (project.milestones ?? []).map((milestone) => ({
+        title: milestone.title,
+        dueAt: toInputDate(milestone.dueAt),
+        done: Boolean(milestone.done),
+      }))
+    );
     setOpen(true);
   };
 
   const onSubmit = async (values: ProjectInput) => {
-    const milestones = (values.milestones ?? "")
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const [title, due] = line.split("|").map((part) => part.trim());
-        return { title, dueAt: due || toInputDate(), done: false };
-      });
+    const milestones = milestonesDraft
+      .filter((milestone) => milestone.title.trim())
+      .map((milestone) => ({
+        title: milestone.title.trim(),
+        dueAt: milestone.dueAt || toInputDate(),
+        done: milestone.done,
+      }));
     const payload = {
       ...values,
       tags: values.tags
@@ -360,13 +367,6 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
         filters={[{ key: "status", label: "Statut", options: STATUS_OPTIONS }]}
       />
 
-      {filters.status ? null : (
-        <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-2.5 py-1 text-[11px] font-medium text-ink/55">
-          <GripVertical className="size-3.5" />
-          Glissez un projet d&apos;une colonne à l&apos;autre pour changer son statut.
-        </p>
-      )}
-
       {/* Un kanban par statut, en colonnes. */}
       <div className={cn("grid gap-3", filters.status ? "grid-cols-1" : "sm:grid-cols-2 xl:grid-cols-4")}>
         {(filters.status
@@ -403,11 +403,18 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
                   : "border-ink/15"
               )}
             >
-              <div className="flex items-center justify-between px-1">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.09em] text-ink/40">
+              {/* Titre de colonne dans un grand label coloré : chaque statut a
+                  sa teinte, le compteur reste dans la même pastille. */}
+              <div
+                className={cn(
+                  "flex items-center justify-between gap-2 rounded-full px-3.5 py-2 ring-1 ring-inset",
+                  toneFor(column.value)
+                )}
+              >
+                <span className="text-[11.5px] font-bold uppercase tracking-[0.1em]">
                   {column.label}
                 </span>
-                <span className="rounded-full bg-white px-1.5 text-[10px] font-bold text-ink/50 ring-1 ring-inset ring-ink/10">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white/75 text-[10.5px] font-bold">
                   {rows.length}
                 </span>
               </div>
@@ -481,7 +488,7 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
               {
                 /* photo rectangulaire du projet (VEFA, rénovation…), au-dessus des informations */
               }
-              <div className="relative mb-3 aspect-[16/10] w-full overflow-hidden rounded-xl bg-gradient-to-br from-ink/[0.10] via-ink/[0.05] to-coral/15">
+              <div className="relative mb-3 aspect-[16/10] max-h-40 w-full overflow-hidden rounded-xl bg-gradient-to-br from-ink/[0.10] via-ink/[0.05] to-coral/15 sm:max-h-none">
                 <span className="absolute inset-0 grid place-items-center text-ink/25">
                   <Building2 className="size-7" />
                 </span>
@@ -622,7 +629,7 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? "Modifier le projet" : "Nouveau projet"}
-        description="Les jalons s'écrivent une ligne par étape : Titre | AAAA-MM-JJ"
+        description="Découpez le chantier en jalons cochables : un titre et une échéance par étape."
         size="lg"
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -679,13 +686,12 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
           </div>
           <div>
             <Label>Jalons</Label>
-            <Textarea
-              {...form.register("milestones")}
-              placeholder={"Permis de construire | 2026-05-01\nGros œuvre | 2026-11-15"}
-              className="min-h-24 font-mono text-[12px]"
-            />
+            <MilestonesEditor value={milestonesDraft} onChange={setMilestonesDraft} />
+            <p className="mt-1.5 text-[11px] text-muted">
+              Cochez une étape terminée : l’avancement du projet se met à jour automatiquement.
+            </p>
           </div>
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>

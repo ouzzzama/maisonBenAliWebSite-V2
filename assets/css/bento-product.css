@@ -1748,3 +1748,167 @@
     font-size: 11px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Plein écran — la photo du carrousel ouverte en grand
+   -------------------------------------------------------------------------- */
+.bp-lightbox-open {
+  overflow: hidden;
+}
+
+.bp-lightbox {
+  position: fixed;
+  inset: 0;
+  /* au-dessus de la capsule du menu (999999) et du menu flottant */
+  z-index: 1000001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 48px);
+  padding-bottom: clamp(62px, 8vw, 78px);
+  background: rgba(6, 15, 24, 0.97);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.bp-lightbox[hidden] {
+  display: none;
+}
+
+.bp-lightbox.is-open {
+  opacity: 1;
+}
+
+.bp-lightbox-figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.bp-lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 16px;
+  box-shadow: 0 44px 90px -44px rgba(0, 0, 0, 0.9);
+  animation: bp-lightbox-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes bp-lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.bp-lightbox-count {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 3vw, 26px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(9, 22, 36, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: 'Cal Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.bp-lightbox-close,
+.bp-lightbox-arrow {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 50%;
+  background: rgba(9, 22, 36, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bp-lightbox-close[hidden],
+.bp-lightbox-arrow[hidden] {
+  display: none;
+}
+
+.bp-lightbox-close {
+  position: absolute;
+  top: clamp(12px, 2.4vw, 26px);
+  right: clamp(12px, 2.4vw, 26px);
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  font-size: 15px;
+}
+
+.bp-lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  font-size: 13px;
+}
+
+.bp-lightbox-prev {
+  left: clamp(10px, 2vw, 28px);
+}
+
+.bp-lightbox-next {
+  right: clamp(10px, 2vw, 28px);
+}
+
+.bp-lightbox-close:hover,
+.bp-lightbox-close:focus-visible,
+.bp-lightbox-arrow:hover,
+.bp-lightbox-arrow:focus-visible {
+  background: var(--bp-coral);
+  border-color: var(--bp-coral);
+}
+
+.bp-lightbox-arrow:hover,
+.bp-lightbox-arrow:focus-visible {
+  transform: translateY(-50%) scale(1.05);
+}
+
+.bp-lightbox-close:focus-visible,
+.bp-lightbox-arrow:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .bp-lightbox-arrow {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bp-lightbox-img {
+    border-radius: 10px;
+  }
+}

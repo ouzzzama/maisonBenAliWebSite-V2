@@ -24,6 +24,8 @@ const PREFIX: Record<CollectionName, string> = {
   media: "md",
   emails: "em",
   vehicles: "vh",
+  announcements: "an",
+  tasks: "tk",
 };
 
 const now = () => new Date().toISOString();
@@ -71,6 +73,21 @@ export function withDefaults(collection: CollectionName, body: Row): Row {
     row.year ??= new Date().getFullYear();
     row.excerpt ??= "";
     row.content ??= "";
+  }
+  if (collection === "announcements") {
+    row.active ??= true;
+    row.badge ??= "Best seller";
+    row.ctaLabel ??= "Voir les lancements";
+    row.ctaHref ??= "proprietes-projets";
+    row.items ??= [];
+  }
+  if (collection === "tasks") {
+    row.pole ??= "COMMERCIAL";
+    row.status ??= "TODO";
+    row.priority ??= "NORMAL";
+    row.assignee ??= "";
+    row.description ??= null;
+    row.dueAt ??= null;
   }
   if (collection === "media") {
     row.pageSlot ??= "OTHER";

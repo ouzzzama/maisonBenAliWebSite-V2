@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { ImageUploadButton } from "@/components/ui/image-upload";
+import { CollectionTable } from "@/components/ui/collection-table";
+import { ViewSwitch, type CollectionView } from "@/components/ui/view-switch";
 import { shopItemSchema, type ShopItemInput } from "@/lib/validators";
 import type { ShopItem } from "@/lib/demo-data";
 import { formatMAD } from "@/lib/utils";
@@ -46,6 +48,8 @@ export function ShopView({
   const [filters, setFilters] = React.useState({ mode: "" });
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<ShopItem | null>(null);
+  /* Blocs = cartes des articles, Liste = tableau complet du stock. */
+  const [view, setView] = React.useState<CollectionView>("cards");
 
   const form = useForm<ShopItemInput>({
     resolver: zodForm(shopItemSchema),
@@ -165,7 +169,36 @@ export function ShopView({
         ]}
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <ViewSwitch value={view} onChange={setView} />
+      </div>
+
+      {view === "list" ? (
+        <CollectionTable
+          rows={filtered}
+          getKey={(row) => row.id}
+          empty="Aucun article pour cette recherche."
+          onOpen={openEdit}
+          columns={[
+            {
+              label: "Article",
+              value: (row) => (
+                <span className="block min-w-0">
+                  <span className="block truncate font-medium text-ink">{row.title}</span>
+                  <span className="block truncate text-[11.5px] text-muted">{row.category}</span>
+                </span>
+              ),
+            },
+            { label: "Type", value: (row) => MODE_LABEL[row.mode] ?? row.mode },
+            { label: "Prix", value: (row) => formatMAD(row.price) },
+            { label: "Unité", value: (row) => row.unit ?? "—" },
+            { label: "Stock", value: (row) => row.stock },
+            { label: "Statut", value: (row) => (row.published ? "Publié" : "Brouillon") },
+          ]}
+        />
+      ) : null}
+
+      <div className={view === "list" ? "hidden" : "grid gap-4 md:grid-cols-2 xl:grid-cols-3"}>
         {filtered.map((item) => (
           <article
             key={item.id}
@@ -319,7 +352,7 @@ export function ShopView({
             Publier immédiatement dans la boutique
           </label>
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>
