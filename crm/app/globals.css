@@ -769,17 +769,16 @@ h1,
   }
 
   .crm-dock__quick {
-    bottom: 10px;
+    bottom: 8px;
     gap: 7px;
   }
 
-  .crm-dock__quick--left { right: 40px; }
-  .crm-dock__quick--right { left: 40px; }
+  /* 44 px de pastille pour un cercle de 60 px : le rapport de la référence,
+     avec 9 px d'air entre les pastilles et le cercle. */
+  .crm-dock__quick--left { right: 39px; }
+  .crm-dock__quick--right { left: 39px; }
 
-  .crm-dock__quick-btn {
-    width: 40px;
-    height: 40px;
-  }
+  .crm-dock__mark { width: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
