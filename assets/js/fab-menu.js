@@ -87,13 +87,63 @@
   shape.appendChild(panel);
   fab.appendChild(shape);
 
-  /* four quick actions around the circle: two on the left, two on the right */
+  /* Deux actions rapides à droite ; à gauche, la bascule de thème (à la place
+     du lien Airbnb) puis la location de voiture. */
   var QUICK = [
-    { label: "Séjours Airbnb — Taghazout Bay", icon: "fab fa-airbnb", href: "proprietes-projets?location=taghazout" },
     { label: "Location de voiture — Benali Cars", icon: "fas fa-car", href: "benali-cars" },
     { label: "Appeler l'agence", icon: "fas fa-phone", href: "tel:+212661191787" },
     { label: "Écrire sur WhatsApp", icon: "fab fa-whatsapp", href: "https://wa.me/212661191787" }
   ];
+
+  var SUN =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="4.2"/>' +
+    '<path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>' +
+    "</svg>";
+
+  var MOON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5 8.9 8.9 0 1 0 20.5 14.4Z"/>' +
+    "</svg>";
+
+  /* Pastille de thème : elle appelle la bascule du site (MBTheme.toggle) et
+     affiche l'icône du mode vers lequel on bascule. */
+  function themeQuick() {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "mb-fab__quick-btn mb-fab__quick-btn--theme";
+
+    function isDark() {
+      var root = document.documentElement;
+      return (
+        root.getAttribute("data-theme") === "dark" || root.getAttribute("data-chrome") === "dark"
+      );
+    }
+
+    function paint() {
+      var dark = isDark();
+      button.innerHTML = dark ? SUN : MOON;
+      button.setAttribute("aria-label", dark ? "Passer au mode clair" : "Passer au mode sombre");
+      button.setAttribute("title", dark ? "Mode clair" : "Mode sombre");
+    }
+
+    button.addEventListener("click", function () {
+      if (window.MBTheme && typeof window.MBTheme.toggle === "function") {
+        window.MBTheme.toggle();
+      }
+      paint();
+    });
+
+    paint();
+    /* le bouton de l'en-tête peut aussi changer le thème : on garde l'icône à jour */
+    if (window.MutationObserver) {
+      new MutationObserver(paint).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme", "data-chrome"],
+      });
+    }
+    return button;
+  }
 
   function quickLink(item) {
     var a = document.createElement("a");
@@ -113,8 +163,10 @@
   quickLeft.className = "mb-fab__quick mb-fab__quick--left";
   var quickRight = document.createElement("div");
   quickRight.className = "mb-fab__quick mb-fab__quick--right";
-  QUICK.slice(0, 2).forEach(function (item) { quickLeft.appendChild(quickLink(item)); });
-  QUICK.slice(2).forEach(function (item) { quickRight.appendChild(quickLink(item)); });
+  quickLeft.appendChild(themeQuick());
+  quickLeft.appendChild(quickLink(QUICK[0]));
+  quickRight.appendChild(quickLink(QUICK[1]));
+  quickRight.appendChild(quickLink(QUICK[2]));
   fab.appendChild(quickLeft);
   fab.appendChild(quickRight);
   document.body.appendChild(fab);

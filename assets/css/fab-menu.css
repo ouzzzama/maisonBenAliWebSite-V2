@@ -291,12 +291,17 @@
   place-items: center;
   width: 44px;
   height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: #ffffff;
   color: #e8432b;
+  font: inherit;
   font-size: 16px;
   line-height: 1;
   text-decoration: none !important;
+  cursor: pointer;
   box-shadow: 0 10px 22px rgba(12, 33, 54, 0.18);
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, color 0.3s ease;
   -webkit-tap-highlight-color: transparent;
@@ -311,6 +316,14 @@
 
 .mb-fab__quick-btn:active {
   transform: scale(0.94);
+}
+
+/* Bascule de thème : l'icône soleil/lune prend la couleur de la pastille */
+.mb-fab__quick-btn--theme svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
 }
 
 /* the panel needs the whole width, so the satellites step aside */
