@@ -82,27 +82,34 @@ const DOCK_SHORTCUTS: { href: string; label: string; icon: LucideIcon }[] = [
 ];
 
 /**
- * Le menu du dock est une liste numérotée, entrecoupée des intitulés de
- * secteur : les numéros suivent l'ordre du menu, pas celui du groupe.
+ * Le menu du dock est une grille de tuiles carrées : une icône et un libellé
+ * court par destination, dans l'ordre du menu latéral. Les libellés complets
+ * restent dans l'aria-label de chaque tuile.
  */
-const DOCK_ROWS: (
-  | { kind: "label"; key: string; label: string }
-  | { kind: "item"; key: string; item: NavItem; num: string }
-)[] = (() => {
-  let n = 0;
-  return NAV_GROUPS.flatMap((group) => {
-    const rows: (
-      | { kind: "label"; key: string; label: string }
-      | { kind: "item"; key: string; item: NavItem; num: string }
-    )[] = [];
-    if (group.label) rows.push({ kind: "label", key: `label-${group.label}`, label: group.label });
-    group.items.forEach((item) => {
-      n += 1;
-      rows.push({ kind: "item", key: item.href, item, num: `0${n}`.slice(-2) });
-    });
-    return rows;
-  });
-})();
+const DOCK_SHORT_LABEL: Record<string, string> = {
+  "/admin": "Tableau",
+  "/admin/stock": "Stock",
+  "/admin/projects": "Projets",
+  "/admin/bookings": "Réservations",
+  "/admin/marketplaces": "Annonces",
+  "/admin/finance": "Finances",
+  "/admin/papeterie": "Papeterie",
+  "/admin/rh": "Équipe",
+  "/admin/inbox": "Boîte",
+  "/admin/leads": "Leads",
+  "/admin/clients": "Clients",
+  "/admin/blog": "Blog",
+  "/admin/announcement": "Bandeau",
+};
+
+const DOCK_TILES: NavItem[] = NAV_GROUPS.flatMap((group) => group.items).map((item) => ({
+  ...item,
+  label: DOCK_SHORT_LABEL[item.href] ?? item.label,
+}));
+
+const DOCK_FULL_LABEL: Record<string, string> = Object.fromEntries(
+  NAV_GROUPS.flatMap((group) => group.items).map((item) => [item.href, item.label])
+);
 
 function isNavActive(pathname: string, deal: string, item: NavItem): boolean {
   const [path, query] = item.href.split("?");
@@ -410,36 +417,29 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
           className="crm-dock__panel"
         >
           <div ref={listRef} className="crm-dock__scroll">
-            {DOCK_ROWS.map((row, index) => {
-              if (row.kind === "label") {
+            <div className="crm-dock__grid">
+              {DOCK_TILES.map((item, index) => {
+                const Icon = item.icon;
+                const active = isNavActive(pathname, deal, item);
                 return (
-                  <p key={row.key} className="crm-dock__label" style={{ transitionDelay: delay(index) }}>
-                    {row.label}
-                  </p>
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    aria-label={DOCK_FULL_LABEL[item.href] ?? item.label}
+                    title={DOCK_FULL_LABEL[item.href] ?? item.label}
+                    className={cn("crm-dock__tile", active && "is-current")}
+                    style={{ transitionDelay: delay(index) }}
+                  >
+                    <Icon className="crm-dock__tile-icon" aria-hidden />
+                    <span className="crm-dock__tile-label">{item.label}</span>
+                  </Link>
                 );
-              }
+              })}
+            </div>
 
-              const Icon = row.item.icon;
-              const active = isNavActive(pathname, deal, row.item);
-              return (
-                <Link
-                  key={row.key}
-                  href={row.item.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn("crm-dock__link", active && "is-current")}
-                  style={{ transitionDelay: delay(index) }}
-                >
-                  <span className="crm-dock__num">{row.num}</span>
-                  <span className="crm-dock__text">
-                    <strong>{row.item.label}</strong>
-                  </span>
-                  <Icon className="crm-dock__icon" aria-hidden />
-                </Link>
-              );
-            })}
-
-            <div className="crm-dock__foot" style={{ transitionDelay: delay(DOCK_ROWS.length) }}>
+            <div className="crm-dock__foot" style={{ transitionDelay: delay(DOCK_TILES.length) }}>
               <div className="crm-dock__account">
                 <span className="crm-dock__avatar">{initials(user.name, user.email)}</span>
                 <span className="crm-dock__who">
@@ -447,19 +447,21 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
                   <em>{user.email}</em>
                 </span>
               </div>
-              <a href={SITE_URL} target="_blank" rel="noopener" className="crm-dock__action">
-                <ExternalLink className="size-[14px]" aria-hidden />
-                Voir le site public
-              </a>
-              <button
-                type="button"
-                onClick={signOut}
-                disabled={pending}
-                className="crm-dock__action disabled:opacity-50"
-              >
-                <LogOut className="size-[14px]" aria-hidden />
-                Se déconnecter
-              </button>
+              <div className="crm-dock__actions">
+                <a href={SITE_URL} target="_blank" rel="noopener" className="crm-dock__action">
+                  <ExternalLink className="size-[14px]" aria-hidden />
+                  Site public
+                </a>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  disabled={pending}
+                  className="crm-dock__action disabled:opacity-50"
+                >
+                  <LogOut className="size-[14px]" aria-hidden />
+                  Déconnexion
+                </button>
+              </div>
             </div>
           </div>
         </nav>

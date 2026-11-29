@@ -506,104 +506,87 @@ h1,
   -webkit-overflow-scrolling: touch;
 }
 
-.crm-dock__label,
 .crm-dock__foot {
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.crm-dock__label {
-  margin: 13px 0 3px;
-  padding: 0 6px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
+/* Grille de tuiles carrées : une icône et un libellé court par destination,
+   quatre par ligne, pour que tout le menu tienne sans défilement. */
+.crm-dock__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
-.crm-dock__label:first-child { margin-top: 0; }
-
-.crm-dock__link {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
+.crm-dock__tile {
+  flex: 0 0 calc((100% - 24px) / 4);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 11px;
-  padding: 10px 6px;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 1 / 1;
+  padding: 6px 4px;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   color: #ffffff !important;
-  font-family: inherit;
-  line-height: 1.15;
   text-decoration: none !important;
   opacity: 0;
   transform: translateY(10px);
   transition:
     opacity 0.4s ease,
     transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    padding-left 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    background 0.25s ease;
+    background 0.25s ease,
+    box-shadow 0.25s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.crm-dock__link + .crm-dock__link {
-  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.22);
-}
-
-.crm-dock__link:hover,
-.crm-dock__link:focus-visible {
-  padding-left: 10px;
-  background: rgba(255, 255, 255, 0.08);
+.crm-dock__tile:hover,
+.crm-dock__tile:focus-visible {
+  background: rgba(255, 255, 255, 0.24);
   outline: none;
 }
 
-.crm-dock__link.is-current {
-  background: rgba(255, 255, 255, 0.12);
+.crm-dock__tile:active {
+  transform: scale(0.95);
 }
 
-.crm-dock__text { min-width: 0; }
-
-.crm-dock__text strong {
-  display: block;
-  font-family: var(--font-script);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  color: #ffffff;
+/* Tuile de la page courante : fond crème, glyphe corail. */
+.crm-dock__tile.is-current {
+  background: #ffffff;
+  box-shadow: 0 10px 20px rgba(150, 46, 14, 0.22);
+  color: #d9431b !important;
 }
 
-.crm-dock__link.is-current strong {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.crm-dock__tile-icon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
 }
 
-.crm-dock__num {
+.crm-dock__tile-label {
   font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.12;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-.crm-dock__icon {
-  width: 15px;
-  height: 15px;
-  opacity: 0.6;
-  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.crm-dock__link:hover .crm-dock__icon,
-.crm-dock__link:focus-visible .crm-dock__icon,
-.crm-dock__link.is-current .crm-dock__icon {
-  opacity: 1;
-  transform: translateX(3px);
-}
-
-.crm-dock.is-open .crm-dock__label,
-.crm-dock.is-open .crm-dock__link,
+.crm-dock.is-open .crm-dock__tile,
 .crm-dock.is-open .crm-dock__foot {
   opacity: 1;
   transform: none;
+}
+
+.crm-dock__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 /* Pied du panneau : compte connecté, site public, déconnexion. */
@@ -764,8 +747,13 @@ h1,
     bottom: 10px;
   }
 
-  .crm-dock__text strong {
-    font-size: 19px;
+  .crm-dock__tile {
+    border-radius: 15px;
+  }
+
+  .crm-dock__tile-icon {
+    width: 19px;
+    height: 19px;
   }
 
   .crm-dock__quick {
@@ -789,8 +777,7 @@ h1,
   .crm-dock__panel,
   .crm-dock__quick,
   .crm-dock__quick-btn,
-  .crm-dock__label,
-  .crm-dock__link,
+  .crm-dock__tile,
   .crm-dock__foot {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
