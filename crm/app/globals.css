@@ -327,6 +327,14 @@ h1,
    ========================================================================== */
 
 @media (max-width: 1023.98px) {
+  /* Un seul axe de défilement : même si un contenu ponctuellement plus large
+     apparaît (graphique, tableau, libellé), la page ne glisse jamais
+     latéralement et le dock flottant reste centré sur l'écran. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   /* Barre supérieure : fine, translucide, sous l'encoche. */
   .crm-topbar {
     padding-top: max(0.55rem, env(safe-area-inset-top));
