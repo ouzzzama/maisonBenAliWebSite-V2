@@ -15,23 +15,13 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
-  Menu,
   Newspaper,
   Package,
   Users,
   UserSquare2,
-  X,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-/** Destinations principales, reprises dans la barre d'onglets du téléphone. */
-const BOTTOM_NAV = [
-  { href: "/admin", label: "Accueil", icon: LayoutDashboard },
-  { href: "/admin/stock", label: "Stock", icon: Package },
-  { href: "/admin/projects", label: "Projets", icon: FolderKanban },
-  { href: "/admin/leads", label: "Leads", icon: UserSquare2 },
-] as const;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
 
@@ -83,11 +73,68 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/** Raccourcis en pastilles autour du cercle du dock, comme sur le site. */
+const DOCK_SHORTCUTS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/admin", label: "Accueil", icon: LayoutDashboard },
+  { href: "/admin/stock", label: "Stock", icon: Package },
+  { href: "/admin/projects", label: "Projets", icon: FolderKanban },
+  { href: "/admin/leads", label: "Leads", icon: UserSquare2 },
+];
+
+/**
+ * Le menu du dock est une liste numérotée, entrecoupée des intitulés de
+ * secteur : les numéros suivent l'ordre du menu, pas celui du groupe.
+ */
+const DOCK_ROWS: (
+  | { kind: "label"; key: string; label: string }
+  | { kind: "item"; key: string; item: NavItem; num: string }
+)[] = (() => {
+  let n = 0;
+  return NAV_GROUPS.flatMap((group) => {
+    const rows: (
+      | { kind: "label"; key: string; label: string }
+      | { kind: "item"; key: string; item: NavItem; num: string }
+    )[] = [];
+    if (group.label) rows.push({ kind: "label", key: `label-${group.label}`, label: group.label });
+    group.items.forEach((item) => {
+      n += 1;
+      rows.push({ kind: "item", key: item.href, item, num: `0${n}`.slice(-2) });
+    });
+    return rows;
+  });
+})();
+
+function isNavActive(pathname: string, deal: string, item: NavItem): boolean {
+  const [path, query] = item.href.split("?");
+  if (path === "/admin") return pathname === "/admin";
+  if (!pathname.startsWith(path)) return false;
+  if (!query) return !deal || path !== "/admin/products";
+  const wanted = new URLSearchParams(query).get("deal");
+  return (deal || "vente") === wanted;
+}
+
 function initials(name: string, email: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return email.slice(0, 2).toUpperCase();
+}
+
+function useSignOut() {
+  const router = useRouter();
+  const [pending, setPending] = React.useState(false);
+
+  const signOut = React.useCallback(async () => {
+    setPending(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
+  }, [router]);
+
+  return { signOut, pending };
 }
 
 function NavLink({
@@ -126,15 +173,6 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const searchParams = useSearchParams();
   const deal = searchParams.get("deal") ?? "";
 
-  const isActive = (item: NavItem) => {
-    const [path, query] = item.href.split("?");
-    if (path === "/admin") return pathname === "/admin";
-    if (!pathname.startsWith(path)) return false;
-    if (!query) return !deal || path !== "/admin/products";
-    const wanted = new URLSearchParams(query).get("deal");
-    return (deal || "vente") === wanted;
-  };
-
   return (
     <nav className="flex flex-col gap-0.5">
       {NAV_GROUPS.map((group, index) => (
@@ -149,7 +187,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
               <NavLink
                 key={item.href}
                 item={item}
-                active={isActive(item)}
+                active={isNavActive(pathname, deal, item)}
                 onNavigate={onNavigate}
               />
             ))}
@@ -176,18 +214,7 @@ function Brand() {
 }
 
 function AccountCard({ user }: { user: { email: string; name: string } }) {
-  const router = useRouter();
-  const [pending, setPending] = React.useState(false);
-
-  async function signOut() {
-    setPending(true);
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      router.replace("/login");
-      router.refresh();
-    }
-  }
+  const { signOut, pending } = useSignOut();
 
   return (
     <div className="relative mt-auto overflow-hidden rounded-2xl border border-white/8 bg-white/[0.04] p-3.5">
@@ -223,8 +250,225 @@ function AccountCard({ user }: { user: { email: string; name: string } }) {
   );
 }
 
-export function Sidebar({ user }: { user: { email: string; name: string } }) {
+function DockShortcut({
+  item,
+  active,
+}: {
+  item: { href: string; label: string; icon: LucideIcon };
+  active: boolean;
+}) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-label={item.label}
+      title={item.label}
+      aria-current={active ? "page" : undefined}
+      className="crm-dock__quick-btn"
+    >
+      <Icon className="size-[19px]" />
+    </Link>
+  );
+}
+
+/**
+ * Dock mobile du CRM : le cercle dégradé du site, posé en bas de l'écran, qui
+ * se déploie en panneau arrondi. Les quatre raccourcis restent en pastilles
+ * autour du cercle et s'effacent quand le panneau s'ouvre.
+ */
+function MobileDock({ user }: { user: { email: string; name: string } }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const deal = searchParams.get("deal") ?? "";
   const [open, setOpen] = React.useState(false);
+  const { signOut, pending } = useSignOut();
+
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const shapeRef = React.useRef<HTMLDivElement>(null);
+  const panelRef = React.useRef<HTMLElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
+
+  /* Même géométrie que le dock du site : largeur plafonnée à 340 px, marge
+     latérale de 18 px (16 px sur petit téléphone) et 96/102 px réservés en bas
+     pour le cercle qui reste au centre. La liste défile si elle est plus
+     haute que l'écran. */
+  const applySize = React.useCallback(() => {
+    const shape = shapeRef.current;
+    const panel = panelRef.current;
+    const list = listRef.current;
+    if (!shape || !panel || !list) return;
+
+    const narrow = window.innerWidth <= 480;
+    const width = Math.min(340, window.innerWidth - 28);
+    const insetX = narrow ? 16 : 18;
+    const pad = narrow ? 96 : 102;
+
+    shape.style.width = `${width}px`;
+    panel.style.left = `${insetX}px`;
+    panel.style.right = `${insetX}px`;
+    panel.style.width = `${width - insetX * 2}px`;
+
+    list.style.maxHeight = "none";
+    const height = Math.min(list.scrollHeight + pad, window.innerHeight - 48);
+    shape.style.height = `${height}px`;
+    shape.style.borderRadius = `${narrow ? 24 : 26}px`;
+    list.style.maxHeight = `${height - pad}px`;
+  }, []);
+
+  React.useLayoutEffect(() => {
+    if (!open) {
+      shapeRef.current?.removeAttribute("style");
+      panelRef.current?.removeAttribute("style");
+      listRef.current?.removeAttribute("style");
+      return;
+    }
+
+    applySize();
+    const frame = requestAnimationFrame(applySize);
+    window.addEventListener("resize", applySize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", applySize);
+    };
+  }, [open, applySize]);
+
+  /* Un changement de page referme le dock. */
+  React.useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    if (!open) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const delay = (index: number) => (open ? `${0.16 + index * 0.02}s` : "0s");
+
+  return (
+    <div ref={rootRef} className={cn("crm-dock lg:hidden", open && "is-open")}>
+      <div className="crm-dock__quick crm-dock__quick--left">
+        {DOCK_SHORTCUTS.slice(0, 2).map((item) => (
+          <DockShortcut
+            key={item.href}
+            item={item}
+            active={isNavActive(pathname, deal, item)}
+          />
+        ))}
+      </div>
+      <div className="crm-dock__quick crm-dock__quick--right">
+        {DOCK_SHORTCUTS.slice(2).map((item) => (
+          <DockShortcut
+            key={item.href}
+            item={item}
+            active={isNavActive(pathname, deal, item)}
+          />
+        ))}
+      </div>
+
+      <div ref={shapeRef} className="crm-dock__shape">
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls="crmDockPanel"
+          aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+          className="crm-dock__btn"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/monogram-b-white.svg"
+            alt=""
+            aria-hidden
+            className="crm-dock__mark"
+            width={27}
+            height={29}
+          />
+          <span className="crm-dock__close" aria-hidden>
+            <i />
+            <i />
+          </span>
+        </button>
+
+        <nav
+          ref={panelRef}
+          id="crmDockPanel"
+          aria-label="Menu principal"
+          aria-hidden={!open}
+          className="crm-dock__panel"
+        >
+          <div ref={listRef} className="crm-dock__scroll">
+            {DOCK_ROWS.map((row, index) => {
+              if (row.kind === "label") {
+                return (
+                  <p key={row.key} className="crm-dock__label" style={{ transitionDelay: delay(index) }}>
+                    {row.label}
+                  </p>
+                );
+              }
+
+              const Icon = row.item.icon;
+              const active = isNavActive(pathname, deal, row.item);
+              return (
+                <Link
+                  key={row.key}
+                  href={row.item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("crm-dock__link", active && "is-current")}
+                  style={{ transitionDelay: delay(index) }}
+                >
+                  <span className="crm-dock__num">{row.num}</span>
+                  <span className="crm-dock__text">
+                    <strong>{row.item.label}</strong>
+                  </span>
+                  <Icon className="crm-dock__icon" aria-hidden />
+                </Link>
+              );
+            })}
+
+            <div className="crm-dock__foot" style={{ transitionDelay: delay(DOCK_ROWS.length) }}>
+              <div className="crm-dock__account">
+                <span className="crm-dock__avatar">{initials(user.name, user.email)}</span>
+                <span className="crm-dock__who">
+                  <strong>{user.name}</strong>
+                  <em>{user.email}</em>
+                </span>
+              </div>
+              <a href={SITE_URL} target="_blank" rel="noopener" className="crm-dock__action">
+                <ExternalLink className="size-[14px]" aria-hidden />
+                Voir le site public
+              </a>
+              <button
+                type="button"
+                onClick={signOut}
+                disabled={pending}
+                className="crm-dock__action disabled:opacity-50"
+              >
+                <LogOut className="size-[14px]" aria-hidden />
+                Se déconnecter
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+export function Sidebar({ user }: { user: { email: string; name: string } }) {
   const pathname = usePathname();
 
   const isCurrent = (href: string) =>
@@ -232,8 +476,8 @@ export function Sidebar({ user }: { user: { email: string; name: string } }) {
 
   return (
     <>
-      {/* mobile top bar */}
-      <div className="crm-topbar sticky top-0 z-30 flex items-center justify-between border-b border-ink/8 bg-white px-4 lg:hidden">
+      {/* mobile top bar — le menu passe par le dock flottant */}
+      <div className="crm-topbar sticky top-0 z-30 flex items-center border-b border-ink/8 bg-white px-4 lg:hidden">
         <Link href="/admin" className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -244,102 +488,35 @@ export function Sidebar({ user }: { user: { email: string; name: string } }) {
             className="h-7 w-auto"
           />
         </Link>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Ouvrir le menu"
-          className="focus-ring grid size-10 place-items-center rounded-xl border border-ink/10 text-ink active:bg-ink/5"
-        >
-          <Menu className="size-[18px]" />
-        </button>
       </div>
 
-      {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="presentation">
-          <div
-            className="absolute inset-0 bg-ink/55 backdrop-blur-[2px]"
-            onClick={() => setOpen(false)}
-            aria-hidden
-          />
-          <aside className="crm-sidebar crm-drawer-panel animate-in relative z-10 flex h-full w-[86%] max-w-[320px] flex-col bg-graphite">
-            <div className="flex shrink-0 items-center justify-between border-b border-white/8 px-4 py-3.5">
-              <Brand />
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Fermer le menu"
-                className="focus-ring grid size-9 place-items-center rounded-lg border border-white/10 text-white/70 active:bg-white/10"
-              >
-                <X className="size-[18px]" />
-              </button>
-            </div>
-            <div className="sidebar-scroll flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-              <NavList onNavigate={() => setOpen(false)} />
-              <a
-                href={SITE_URL}
-                target="_blank"
-                rel="noopener"
-                className="focus-ring mt-3 flex items-center gap-2 rounded-xl border border-white/8 px-3 py-2.5 text-[12px] font-medium text-white/55 transition active:bg-white/10"
-              >
-                <ExternalLink className="size-3.5 text-coral" />
-                Voir le site public
-              </a>
-            </div>
-            <div className="shrink-0 border-t border-white/8 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
-              <AccountCard user={user} />
-            </div>
-          </aside>
-        </div>
-      ) : null}
-
-      {/* barre d'onglets du téléphone, façon application */}
-      <nav aria-label="Navigation rapide" className="crm-bottomnav lg:hidden">
-        {BOTTOM_NAV.map((item) => {
-          const Icon = item.icon;
-          const active = isCurrent(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className="crm-bottomnav__item"
-            >
-              <Icon className="size-[20px]" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-        <button type="button" onClick={() => setOpen(true)} className="crm-bottomnav__item">
-          <Menu className="size-[20px]" />
-          <span>Menu</span>
-        </button>
-      </nav>
+      <MobileDock user={user} />
 
       {/* desktop rail — the column wrapper paints the graphite down to the very
           bottom of the page, so no cream band appears under a short sidebar */}
       <div className="hidden bg-graphite lg:block lg:h-dvh lg:overflow-hidden">
-      <aside className="crm-sidebar sticky top-0 flex h-dvh flex-col overflow-hidden border-r border-white/5 bg-graphite p-4">
-        <div className="mb-5 shrink-0 px-1">
-          <Brand />
-        </div>
-        {/* Le menu défile si la fenêtre est courte : rien n'est rogné et le
-            compte reste toujours visible en bas. */}
-        <div className="sidebar-scroll -mx-1 min-h-0 flex-1 overflow-hidden px-1 pb-3">
-          <NavList />
-          <a
-            href={SITE_URL}
-            target="_blank"
-            rel="noopener"
-            className="focus-ring mt-3 flex items-center gap-2 rounded-xl border border-white/8 px-3 py-2 text-[12px] font-medium text-white/55 transition hover:border-white/20 hover:text-white"
-          >
-            <ExternalLink className="size-3.5 text-coral" />
-            Voir le site public
-          </a>
-        </div>
-        <div className="shrink-0 pt-3">
-          <AccountCard user={user} />
-        </div>
-      </aside>
+        <aside className="crm-sidebar sticky top-0 flex h-dvh flex-col overflow-hidden border-r border-white/5 bg-graphite p-4">
+          <div className="mb-5 shrink-0 px-1">
+            <Brand />
+          </div>
+          {/* Le menu défile si la fenêtre est courte : rien n'est rogné et le
+              compte reste toujours visible en bas. */}
+          <div className="sidebar-scroll -mx-1 min-h-0 flex-1 overflow-hidden px-1 pb-3">
+            <NavList />
+            <a
+              href={SITE_URL}
+              target="_blank"
+              rel="noopener"
+              className="focus-ring mt-3 flex items-center gap-2 rounded-xl border border-white/8 px-3 py-2 text-[12px] font-medium text-white/55 transition hover:border-white/20 hover:text-white"
+            >
+              <ExternalLink className="size-3.5 text-coral" />
+              Voir le site public
+            </a>
+          </div>
+          <div className="shrink-0 pt-3">
+            <AccountCard user={user} />
+          </div>
+        </aside>
       </div>
     </>
   );

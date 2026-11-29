@@ -336,9 +336,9 @@ h1,
     backdrop-filter: saturate(150%) blur(14px);
   }
 
-  /* Le contenu laisse la place à la barre d'onglets et à la barre système. */
+  /* Le contenu laisse la place au dock flottant et à la barre système. */
   .crm-main {
-    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
   }
 
   /* iOS agrandit la page quand un champ fait moins de 16 px : on l'évite. */
@@ -375,72 +375,427 @@ h1,
   }
 }
 
-/* Barre d'onglets du téléphone */
-.crm-bottomnav {
+/* ==========================================================================
+   DOCK MOBILE — même dock que le site public : un cercle dégradé corail en
+   bas de l'écran qui se déploie en panneau arrondi, entouré de quatre
+   pastilles de raccourcis. Le cercle devient la croix de fermeture.
+   ========================================================================== */
+.crm-dock {
   position: fixed;
-  inset-inline: 0;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  width: 0;
+  height: 0;
+  /* sous les panneaux de formulaire (z-50), au-dessus du contenu */
+  z-index: 44;
+  pointer-events: none;
+}
+
+.crm-dock__shape {
+  position: absolute;
+  left: 0;
   bottom: 0;
-  z-index: 45;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: rgba(255, 255, 255, 0.96);
-  -webkit-backdrop-filter: saturate(150%) blur(16px);
-  backdrop-filter: saturate(150%) blur(16px);
-  border-top: 1px solid rgba(18, 43, 67, 0.08);
-  box-shadow: 0 -14px 34px -26px rgba(18, 43, 67, 0.55);
+  transform: translateX(-50%);
+  width: 66px;
+  height: 66px;
+  border-radius: 33px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(158deg, #ff8a2b 0%, #f2632f 48%, #e8432b 100%);
+  box-shadow: 0 16px 34px rgba(232, 67, 43, 0.34);
+  overflow: hidden;
+  pointer-events: auto;
+  transition:
+    width 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease;
 }
 
-.crm-bottomnav__item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: 58px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: rgba(18, 43, 67, 0.45);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s ease;
+.crm-dock.is-open .crm-dock__shape {
+  border-radius: 26px;
+  box-shadow: 0 26px 60px rgba(232, 67, 43, 0.34);
 }
 
-.crm-bottomnav__item svg {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.crm-bottomnav__item:active {
-  background: rgba(18, 43, 67, 0.04);
-}
-
-.crm-bottomnav__item:active svg {
-  transform: scale(0.92);
-}
-
-.crm-bottomnav__item[aria-current="page"] {
-  color: #ef453b;
-}
-
-.crm-bottomnav__item[aria-current="page"]::before {
-  content: "";
+.crm-dock__btn {
   position: absolute;
   top: 0;
+  left: 0;
+  width: 66px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    left 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    right 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    bottom 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    top 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* le cercle ne bouge pas : il devient la croix en bas du panneau */
+.crm-dock.is-open .crm-dock__btn {
+  top: auto;
+  bottom: 12px;
   left: 50%;
-  width: 28px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: #ef453b;
+  right: auto;
   transform: translateX(-50%);
 }
 
-/* Tiroir latéral du téléphone */
-.crm-drawer-panel {
-  border-top-right-radius: 22px;
-  border-bottom-right-radius: 22px;
-  box-shadow: 24px 0 60px -30px rgba(0, 0, 0, 0.65);
+.crm-dock__mark {
+  display: block;
+  width: 27px;
+  height: auto;
+  transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crm-dock__close {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  transform: scale(0.65) rotate(-45deg);
+  transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crm-dock__close i {
+  position: absolute;
+  left: 0;
+  top: 9.75px;
+  width: 100%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.crm-dock__close i:first-child { transform: rotate(45deg); }
+.crm-dock__close i:last-child { transform: rotate(-45deg); }
+
+.crm-dock.is-open .crm-dock__mark { opacity: 0; transform: scale(0.65); }
+.crm-dock.is-open .crm-dock__close { opacity: 1; transform: scale(1) rotate(0deg); }
+
+.crm-dock__panel {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  right: 18px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.26s ease, visibility 0.26s;
+}
+
+.crm-dock.is-open .crm-dock__panel {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.16s;
+}
+
+.crm-dock__scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.crm-dock__label,
+.crm-dock__foot {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crm-dock__label {
+  margin: 13px 0 3px;
+  padding: 0 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.crm-dock__label:first-child { margin-top: 0; }
+
+.crm-dock__link {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 6px;
+  color: #ffffff !important;
+  font-family: inherit;
+  line-height: 1.15;
+  text-decoration: none !important;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    padding-left 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.crm-dock__link + .crm-dock__link {
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.crm-dock__link:hover,
+.crm-dock__link:focus-visible {
+  padding-left: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+
+.crm-dock__link.is-current {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.crm-dock__text { min-width: 0; }
+
+.crm-dock__text strong {
+  display: block;
+  font-family: var(--font-script);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.crm-dock__link.is-current strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.crm-dock__num {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.crm-dock__icon {
+  width: 15px;
+  height: 15px;
+  opacity: 0.6;
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crm-dock__link:hover .crm-dock__icon,
+.crm-dock__link:focus-visible .crm-dock__icon,
+.crm-dock__link.is-current .crm-dock__icon {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+.crm-dock.is-open .crm-dock__label,
+.crm-dock.is-open .crm-dock__link,
+.crm-dock.is-open .crm-dock__foot {
+  opacity: 1;
+  transform: none;
+}
+
+/* Pied du panneau : compte connecté, site public, déconnexion. */
+.crm-dock__foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.crm-dock__account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 4px;
+}
+
+.crm-dock__avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.crm-dock__who {
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.crm-dock__who strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.crm-dock__who em {
+  display: block;
+  overflow: hidden;
+  font-style: normal;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crm-dock__action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: left;
+  text-decoration: none !important;
+  transition: background 0.25s ease;
+}
+
+.crm-dock__action:hover,
+.crm-dock__action:focus-visible {
+  background: rgba(255, 255, 255, 0.24);
+  outline: none;
+}
+
+/* Pastilles de raccourcis autour du cercle. */
+.crm-dock__quick {
+  position: absolute;
+  bottom: 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  transition:
+    opacity 0.28s ease,
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.28s;
+}
+
+.crm-dock__quick--left { right: 44px; }
+.crm-dock__quick--right { left: 44px; }
+
+.crm-dock__quick-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #e8432b;
+  text-decoration: none !important;
+  box-shadow: 0 10px 22px rgba(18, 43, 67, 0.18);
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.3s ease,
+    background 0.3s ease,
+    color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.crm-dock__quick-btn[aria-current="page"] {
+  background: linear-gradient(158deg, #ff8a2b 0%, #e8432b 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 26px rgba(232, 67, 43, 0.4);
+}
+
+.crm-dock__quick-btn:active {
+  transform: scale(0.94);
+}
+
+/* Le panneau occupe toute la largeur : les pastilles s'effacent. */
+.crm-dock.is-open .crm-dock__quick {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.9);
+}
+
+@media (max-width: 480px) {
+  .crm-dock {
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .crm-dock__shape {
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+  }
+
+  .crm-dock.is-open .crm-dock__shape {
+    border-radius: 24px;
+  }
+
+  .crm-dock__btn {
+    width: 60px;
+    height: 60px;
+  }
+
+  .crm-dock__panel {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .crm-dock.is-open .crm-dock__btn {
+    bottom: 10px;
+  }
+
+  .crm-dock__text strong {
+    font-size: 19px;
+  }
+
+  .crm-dock__quick {
+    bottom: 10px;
+    gap: 7px;
+  }
+
+  .crm-dock__quick--left { right: 40px; }
+  .crm-dock__quick--right { left: 40px; }
+
+  .crm-dock__quick-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-dock__shape,
+  .crm-dock__btn,
+  .crm-dock__mark,
+  .crm-dock__close,
+  .crm-dock__panel,
+  .crm-dock__quick,
+  .crm-dock__quick-btn,
+  .crm-dock__label,
+  .crm-dock__link,
+  .crm-dock__foot {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
 }
 
 /* Petits téléphones : on resserre les marges du contenu. */
@@ -459,9 +814,9 @@ h1,
     border-left: 0;
   }
 
-  /* Pas de rebond de la page derrière la barre d'onglets. */
+  /* Pas de rebond de la page derrière le dock. */
   html {
-    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
 
   .crm-main {
@@ -475,19 +830,12 @@ h1,
   /* Pas de surbrillance bleue au tap, pas de double-tap zoom. */
   .crm-shell button,
   .crm-shell a,
-  .crm-bottomnav button,
-  .crm-bottomnav a,
+  .crm-dock button,
+  .crm-dock a,
   .crm-drawer button,
   .crm-drawer a {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-  }
-}
-
-/* La barre d'onglets n'existe pas sur grand écran. */
-@media (min-width: 1024px) {
-  .crm-bottomnav {
-    display: none;
   }
 }
 
