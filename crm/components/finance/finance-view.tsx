@@ -24,7 +24,7 @@ import { StatusBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select } from "@/components/ui/field";
-import { RevenueChart } from "@/components/charts/revenue-chart";
+import { LazyRevenueChart } from "@/components/charts/lazy-revenue-chart";
 import { STREAMS, STREAM_OPTIONS, normalizeStream, streamLabel } from "@/lib/streams";
 import { MARKETPLACE_PLATFORMS, detectPlatform } from "@/lib/marketplaces";
 import { transactionSchema, type TransactionInput } from "@/lib/validators";
@@ -498,7 +498,7 @@ export function FinanceView({
           <h2 className="text-[14px] font-semibold text-ink">Encaissements mensuels par secteur</h2>
           <span className="text-[11px] text-muted">6 derniers mois</span>
         </div>
-        <RevenueChart
+        <LazyRevenueChart
           data={monthly}
           series={STREAMS.map((sector) => ({
             key: sector.key,
@@ -620,7 +620,7 @@ export function FinanceView({
               </p>
             </div>
           </div>
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Annuler
             </Button>

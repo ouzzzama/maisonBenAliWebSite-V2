@@ -13,7 +13,8 @@ import { PageHeader } from "@/components/admin/page-header";
 import { StatCard } from "@/components/admin/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
-import { RevenueChart, StreamsChart } from "@/components/charts/revenue-chart";
+import { LazyRevenueChart } from "@/components/charts/lazy-revenue-chart";
+import { StreamsCard } from "@/components/charts/streams-card";
 import { getAnalytics, listRows } from "@/lib/repo";
 import {
   BOOKING_STATUS_LABEL,
@@ -105,7 +106,7 @@ export default async function DashboardPage() {
             </span>
           </CardHeader>
           <CardContent className="pt-4">
-            <RevenueChart data={monthly} />
+            <LazyRevenueChart data={monthly} />
             <div className="mt-4 flex flex-wrap gap-4">
               {[
                 { label: "Réservations", color: "#ef453b" },
@@ -121,14 +122,7 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Répartition des revenus</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <StreamsChart data={streams} />
-          </CardContent>
-        </Card>
+        <StreamsCard data={streams} />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">

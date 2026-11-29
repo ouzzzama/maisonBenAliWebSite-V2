@@ -35,6 +35,12 @@
       img: "assets/images/gallery/agadir-bay-plaza.jpg"
     },
     {
+      href: "benali-cars",
+      title: "Benali Cars",
+      sub: "Location de voitures, livrée à l'aéroport d'Agadir",
+      img: "assets/images/innerpage/cars/benali-cars-bg.webp"
+    },
+    {
       href: "proprietes-projets",
       title: "Propriétés & Projets",
       sub: "Villas, résidences et VEFA à Agadir",

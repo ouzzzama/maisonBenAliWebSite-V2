@@ -4,9 +4,6 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -81,54 +78,6 @@ export function RevenueChart({
           ))}
         </AreaChart>
       </ResponsiveContainer>
-    </div>
-  );
-}
-
-const COLORS = ["#ef453b", "#122b43", "#15483d", "#c9c2b4"];
-
-export function StreamsChart({ data }: { data: { name: string; value: number }[] }) {
-  return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row">
-      <div className="h-[188px] w-[188px] shrink-0">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="value"
-              nameKey="name"
-              innerRadius={54}
-              outerRadius={82}
-              paddingAngle={3}
-              stroke="none"
-            >
-              {data.map((entry, index) => (
-                <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip
-              contentStyle={{
-                borderRadius: 12,
-                border: "1px solid rgba(18,43,67,0.08)",
-                fontSize: 12,
-              }}
-              formatter={(value) => formatMAD(Number(value))}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-      <ul className="w-full space-y-2.5">
-        {data.map((entry, index) => (
-          <li key={entry.name} className="flex items-center gap-2.5 text-[12.5px]">
-            <span
-              className="size-2.5 shrink-0 rounded-full"
-              style={{ background: COLORS[index % COLORS.length] }}
-            />
-            <span className="text-ink/70">{entry.name}</span>
-            <span className="ml-auto font-semibold text-ink">{formatMAD(entry.value)}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

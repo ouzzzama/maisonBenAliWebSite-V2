@@ -1,8 +1,13 @@
 const express = require("express");
+const compression = require("compression");
 const path = require("path");
 const fs = require("fs");
 const app = express();
 const port = process.env.PORT || 3001;
+
+/* Pages et assets critiques circulent compressés (gzip ou brotli selon le
+   navigateur) : l'accueil pesait 74 Ko de HTML brut, moins de 15 Ko compressé. */
+app.use(compression({ threshold: 1024 }));
 
 app.use((req, res, next) => {
   if (req.path.endsWith('/index.html')) {
@@ -20,6 +25,26 @@ app.use((req, res, next) => {
   if (BLOCKED_PATH.test(req.path)) {
     return res.status(404).type("text/plain").send("Not found");
   }
+  next();
+});
+
+/* Cache navigateur : les CSS/JS portent une empreinte `?v=` (cache-busting),
+   ils peuvent donc être gardés un an ; images et polices une semaine ; le HTML
+   reste revalidé pour publier les changements immédiatement. */
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const ext = path.extname(req.path).toLowerCase();
+  if (ext === ".html" || req.path === "/") {
+    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+  } else if (ext === ".css" || ext === ".js") {
+    res.setHeader(
+      "Cache-Control",
+      req.query.v ? "public, max-age=31536000, immutable" : "public, max-age=3600"
+    );
+  } else if (/^\.(webp|avif|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|mp4|webm)$/.test(ext)) {
+    res.setHeader("Cache-Control", "public, max-age=604800");
+  }
+  res.setHeader("X-Content-Type-Options", "nosniff");
   next();
 });
 

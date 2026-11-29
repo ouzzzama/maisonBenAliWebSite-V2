@@ -26,6 +26,7 @@
   "author": "Maison Benali",
   "license": "ISC",
   "dependencies": {
+    "compression": "^1.8.2",
     "express": "^4.18.2",
     "sharp": "^0.35.5"
   },
