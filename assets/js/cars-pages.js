@@ -6,7 +6,6 @@
   var cars = window.BENALI_CARS || [];
   var services = window.BENALI_CARS_SERVICES || [];
   var WHATSAPP = "https://wa.me/212661191787";
-  var RESERVATION = "reservation";
 
   /* Tarifs : source = CRM (grille saisie dans Cars → Tarifs). Sans réseau ou
      sans tarif saisi, chaque véhicule garde « Tarif sur demande ». */
@@ -86,8 +85,10 @@
     return null;
   }
 
-  function bookingHref(car) {
-    return RESERVATION + "?car=" + encodeURIComponent(car.name);
+  /* Il n'y a plus de page de réservation : les demandes passent par la page
+     contact (formulaire + WhatsApp), la disponibilité restant sur WhatsApp. */
+  function bookingHref() {
+    return "contact";
   }
 
   function waHref(car) {
@@ -123,12 +124,12 @@
     );
   }
 
-  /* Pagination de la flotte : quatre rangées de 3 cartes sur desktop (12
+  /* Pagination de la flotte : cinq rangées de 3 cartes sur desktop (15
      véhicules), 4 rangées de 2 sur tablette et une carte par ligne sur mobile
      (3 par page), avec navigation numérotée sous la grille. */
   var WIDE = typeof window.matchMedia === "function" && window.matchMedia("(min-width: 768px)").matches;
   var DESKTOP = typeof window.matchMedia === "function" && window.matchMedia("(min-width: 1024px)").matches;
-  var PAGE_SIZE = DESKTOP ? 12 : WIDE ? 8 : 3;
+  var PAGE_SIZE = DESKTOP ? 15 : WIDE ? 8 : 3;
   var page = 1;
 
   function pageCount() {
@@ -238,14 +239,6 @@
     return "sur devis";
   }
 
-  function tabSpecsHtml(tab) {
-    return tab.specs
-      .map(function (row) {
-        return '<div class="bp-spec"><span>' + esc(row[0]) + "</span><strong>" + esc(row[1]) + "</strong></div>";
-      })
-      .join("");
-  }
-
   function renderDetail() {
     var root = document.getElementById("carDetail");
     if (!root || !cars.length) return;
@@ -309,56 +302,6 @@
       }
     ];
 
-    var tabs = [
-      {
-        label: "Le véhicule",
-        image: car.image,
-        title: car.name,
-        text: car.description,
-        specs: [
-          ["Catégorie", car.category],
-          ["Tarif journée", r.daily ? mad(r.daily) : "Sur devis"],
-          ["Tarif semaine", r.weekly ? mad(r.weekly) : "Sur devis"],
-          ["Haute saison", r.high ? mad(r.high) + " / jour" : "Sur devis"],
-          ["Caution", r.deposit ? mad(r.deposit) : "Sur devis"]
-        ],
-        href: bookingHref(car),
-        cta: "Réserver ce véhicule"
-      },
-      {
-        label: "Livraison",
-        image: "assets/images/gallery/agadir-bay-plaza.jpg",
-        title: "Livraison & remise des clés",
-        text:
-          "Remise des clés à l'aéroport Agadir Al Massira ou à votre résidence, après validation des dates par l'équipe Benali Cars.",
-        specs: [
-          ["Aéroport", "Agadir Al Massira"],
-          ["Résidence", "Agadir & Taghazout"],
-          ["Remise des clés", "Sur rendez-vous"],
-          ["Carburant", "Plein au départ"],
-          ["Retour", "Lieu convenu à la réservation"]
-        ],
-        href: waHref(car),
-        cta: "Demander la disponibilité",
-        external: true
-      },
-      {
-        label: "Pack villa + voiture",
-        image: "assets/images/stock/villa-piscine-founty.webp",
-        title: "Pack villa + voiture",
-        text:
-          "Séjournez dans une villa Maison Benali et gardez la voiture sur place : une seule réservation, une seule remise des clés.",
-        specs: [
-          ["Villas", "Founty, Marina, Taghazout"],
-          ["Véhicule", car.name],
-          ["Conciergerie", "Sur demande"],
-          ["Réservation", "Contact direct"]
-        ],
-        href: "contact",
-        cta: "Composer mon séjour"
-      }
-    ];
-
     var slidesHtml = photos
       .map(function (photo, i) {
         return (
@@ -397,17 +340,6 @@
           "</div>" +
           '<span class="bp-value-icon">' + miniIcon(f.icon) + "</span>" +
           "</article>"
-        );
-      })
-      .join("");
-
-    var tabsHtml = tabs
-      .map(function (tab, i) {
-        return (
-          '<button type="button" class="bp-plan-tab' + (i === 0 ? " is-active" : "") + '" data-index="' + i + '" role="tab">' +
-          '<img src="' + esc(tab.image) + '" alt="" loading="lazy">' +
-          "<span>" + esc(tab.label) + "</span>" +
-          "</button>"
         );
       })
       .join("");
@@ -468,23 +400,6 @@
       "</div>" +
       '<div class="bp-values-grid">' + factsHtml + "</div>" +
       "</div></section>" +
-      '<section class="bp-plans-sec"><div class="container">' +
-      '<div class="bp-head">' +
-      '<span class="bp-kicker">Découvrir</span>' +
-      "<h2>Tout ce qu'il faut savoir avant de prendre le volant</h2>" +
-      "</div>" +
-      '<div class="bp-plan-tabs" role="tablist">' + tabsHtml + "</div>" +
-      '<div class="bp-plan-body">' +
-      '<figure class="bp-plan-media"><img id="carTabImage" src="' + esc(tabs[0].image) + '" alt="' + esc(car.name) + '"></figure>' +
-      '<aside class="bp-plan-panel">' +
-      '<h3 id="carTabTitle">' + esc(tabs[0].title) + "</h3>" +
-      '<p id="carTabText">' + esc(tabs[0].text) + "</p>" +
-      '<div class="bp-specs" id="carTabSpecs">' + tabSpecsHtml(tabs[0]) + "</div>" +
-      '<a class="bp-plan-cta" id="carTabCta" href="' + esc(tabs[0].href) + '">' + esc(tabs[0].cta) +
-      ' <i class="far fa-arrow-right" aria-hidden="true"></i></a>' +
-      "</aside>" +
-      "</div>" +
-      "</div></section>" +
       "</div>";
     /* La carte est posée directement sous <main> : elle garde ainsi l'arche
        douce et la jointure avec le footer de la page contact. */
@@ -501,35 +416,6 @@
         "</div>";
       pageMain.appendChild(mapSection);
     }
-
-    var tabImage = document.getElementById("carTabImage");
-    var tabTitle = document.getElementById("carTabTitle");
-    var tabText = document.getElementById("carTabText");
-    var tabSpecs = document.getElementById("carTabSpecs");
-    var tabCta = document.getElementById("carTabCta");
-
-    root.querySelectorAll(".bp-plan-tab").forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        root.querySelectorAll(".bp-plan-tab").forEach(function (t) {
-          t.classList.remove("is-active");
-        });
-        tab.classList.add("is-active");
-        var item = tabs[parseInt(tab.getAttribute("data-index"), 10) || 0] || tabs[0];
-        tabImage.src = item.image;
-        tabTitle.textContent = item.title;
-        tabText.textContent = item.text;
-        tabSpecs.innerHTML = tabSpecsHtml(item);
-        tabCta.href = item.href;
-        tabCta.innerHTML = esc(item.cta) + ' <i class="far fa-arrow-right" aria-hidden="true"></i>';
-        if (item.external) {
-          tabCta.setAttribute("target", "_blank");
-          tabCta.setAttribute("rel", "noopener");
-        } else {
-          tabCta.removeAttribute("target");
-          tabCta.removeAttribute("rel");
-        }
-      });
-    });
 
     wireCarGallery(root, car, photos);
 
@@ -741,21 +627,6 @@
     window.prompt("Copiez le lien du véhicule :", url);
   }
 
-  /* Le formulaire de réservation reçoit ?car=Dacia Duster : on présélectionne. */
-  function preselectReservation() {
-    var select = document.querySelector('[data-reserve-type="car"] select[name="car"]');
-    if (!select) return;
-    var wanted = new URLSearchParams(window.location.search).get("car");
-    if (!wanted) return;
-    var target = wanted.trim().toLowerCase();
-    for (var i = 0; i < select.options.length; i++) {
-      if (select.options[i].textContent.trim().toLowerCase() === target) {
-        select.selectedIndex = i;
-        break;
-      }
-    }
-  }
-
   function renderAll() {
     renderListing();
     renderDetail();
@@ -764,7 +635,6 @@
   function boot() {
     renderAll();
     bindPagination();
-    preselectReservation();
     /* Les tarifs arrivent du CRM : on redessine dès qu'ils sont là, sans
        bloquer l'affichage si le CRM est injoignable. */
     loadRates().then(function (changed) {

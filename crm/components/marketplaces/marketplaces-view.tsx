@@ -339,7 +339,7 @@ export function MarketplacesView({
       <PageHeader
         eyebrow="Diffusion"
         title="Marketplaces"
-        description="Suivez les annonces publiées sur Airbnb, Mubawab, Avito et Hespress Immobilier : lien, statut, prix, vues et contacts reçus."
+        description="Annonces publiées : lien, statut, prix, vues et contacts."
         actions={
           <Button variant="coral" onClick={() => openCreate()}>
             <Plus className="size-4" /> Nouvelle annonce
@@ -413,44 +413,45 @@ export function MarketplacesView({
         })}
       </div>
 
-      <div className="mb-2 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-ink/40">
-          Portail
-        </span>
-        {[{ value: "", label: "Tous" }, ...MARKETPLACE_PLATFORMS].map((option) => {
-          const selected = platform === option.value;
-          const count = option.value
-            ? listings.items.filter((listing) => listing.platform === option.value).length
-            : listings.items.length;
-          return (
-            <button
-              key={option.value || "all"}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => setPlatform(option.value)}
-              className={cn(
-                "focus-ring inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-medium transition",
-                selected
-                  ? "border-coral bg-coral text-white"
-                  : "border-ink/10 bg-white text-ink/60 hover:border-ink/25 hover:text-ink"
-              )}
-            >
-              {option.label}
-              <span
+      {/* Filtres de portail à gauche, bascule Blocs/Liste à droite, sur une
+          seule ligne. */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-ink/40">
+            Portail
+          </span>
+          {[{ value: "", label: "Tous" }, ...MARKETPLACE_PLATFORMS].map((option) => {
+            const selected = platform === option.value;
+            const count = option.value
+              ? listings.items.filter((listing) => listing.platform === option.value).length
+              : listings.items.length;
+            return (
+              <button
+                key={option.value || "all"}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setPlatform(option.value)}
                 className={cn(
-                  "grid min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold",
-                  selected ? "bg-white/22 text-white" : "bg-ink/6 text-ink/45"
+                  "focus-ring inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-medium transition",
+                  selected
+                    ? "border-coral bg-coral text-white"
+                    : "border-ink/10 bg-white text-ink/60 hover:border-ink/25 hover:text-ink"
                 )}
               >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <ViewSwitch value={view} onChange={setView} />
+                {option.label}
+                <span
+                  className={cn(
+                    "grid min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold",
+                    selected ? "bg-white/22 text-white" : "bg-ink/6 text-ink/45"
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <ViewSwitch value={view} onChange={setView} className="shrink-0" />
       </div>
 
       <FilterBar
@@ -467,9 +468,7 @@ export function MarketplacesView({
 
       {platform ? null : (
         <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-2.5 py-1 text-[11px] font-medium text-ink/55">
-          <GripVertical className="size-3.5" />
-          Glissez une annonce d&apos;une colonne à l&apos;autre pour changer son portail.
-        </p>
+          <GripVertical className="size-3.5" />Glissez une carte pour changer son portail.</p>
       )}
 
       {/* Vue Liste : toutes les annonces, tous portails confondus. */}
@@ -749,7 +748,7 @@ export function MarketplacesView({
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? "Modifier l'annonce" : "Nouvelle annonce"}
-        description="Une annonce relie un bien du catalogue à sa publication sur un portail externe."
+        description="Relie un bien à sa publication externe."
         size="lg"
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -789,9 +788,7 @@ export function MarketplacesView({
                   form.setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })
                 }
               />
-              <p className="mt-1 text-[11px] text-muted">
-                Photo affichée dans le CRM. Laissée vide, c&apos;est celle du bien lié qui est utilisée.
-              </p>
+              <p className="mt-1 text-[11px] text-muted">Vide = photo du bien lié.</p>
             </div>
             <div className="sm:col-span-2">
               <Label>Bien lié (optionnel)</Label>

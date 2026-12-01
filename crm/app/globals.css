@@ -231,6 +231,78 @@ h1,
   animation: crm-drawer-out 0.24s cubic-bezier(0.4, 0, 1, 1) both;
 }
 
+/* Emplacement du panneau : collé au bord droit sur desktop. */
+.crm-dialog {
+  position: fixed;
+  inset-block: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.crm-dialog__panel {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border-left: 1px solid rgba(18, 43, 67, 0.1);
+}
+
+/* Mobile : le formulaire remonte du bas de l'écran comme le menu orange du
+   dock — feuille pleine largeur, coins arrondis en haut, même mouvement. */
+@media (max-width: 1023.98px) {
+  .crm-dialog {
+    inset: 0;
+    align-items: flex-end;
+    justify-content: stretch;
+  }
+
+  .crm-dialog__panel {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: 92dvh;
+    border-left: 0;
+    border-top: 1px solid rgba(18, 43, 67, 0.1);
+    border-radius: 26px 26px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -26px 60px -32px rgba(12, 15, 19, 0.5);
+    animation: crm-sheet-in 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  .crm-dialog__panel[data-state="closed"] {
+    animation: crm-sheet-out 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  @keyframes crm-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes crm-sheet-out {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-dialog__panel,
+  .crm-dialog__panel[data-state="closed"] {
+    animation: none;
+  }
+}
+
 /* Barre latérale : fond graphite uni (#0c0f13), sans motif de grille, et
    sans défilement interne. */
 .crm-sidebar {
@@ -512,6 +584,105 @@ h1,
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+}
+
+/* --- Le panneau du dock transformé en formulaire -------------------------- */
+.crm-dock__shape.is-form {
+  box-shadow: 0 30px 70px rgba(232, 67, 43, 0.38);
+}
+
+.crm-dock__form {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Le formulaire est posé à même le dégradé orange : seuls les champs gardent
+   une surface claire, titre et libellés passent en blanc. */
+.crm-dock__form .crm-dialog__panel {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: transparent;
+  animation: crm-dock-form-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.crm-dock__form .crm-dialog__panel > div:first-child {
+  border-bottom-color: rgba(255, 255, 255, 0.22);
+}
+
+.crm-dock__form h2 {
+  color: #ffffff;
+}
+
+.crm-dock__form label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.crm-dock__form .crm-dialog__panel button[aria-label="Fermer"] {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.crm-dock__form .crm-dialog__panel button[aria-label="Fermer"]:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.crm-dock__form .text-muted {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@keyframes crm-dock-form-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* La barre d'actions du formulaire reste dans le panneau, pas collée à l'écran. */
+body.crm-dock-form .crm-form-actions {
+  position: sticky;
+  inset: auto;
+  bottom: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* « Annuler » en blanc, validation sur pastille blanche : les deux restent
+   lisibles sur le dégradé corail. */
+body.crm-dock-form .crm-form-actions button[type="button"] {
+  color: #ffffff;
+}
+
+body.crm-dock-form .crm-form-actions button[type="button"]:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+body.crm-dock-form .crm-form-actions button[type="submit"] {
+  background: #ffffff;
+  background-image: none;
+  border-color: transparent;
+  color: #e8432b;
+  box-shadow: 0 10px 24px rgba(150, 40, 20, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-dock__form .crm-dialog__panel {
+    animation: none;
+  }
 }
 
 .crm-dock__foot {
@@ -830,6 +1001,81 @@ h1,
   .crm-drawer a {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+  }
+}
+
+/* ==========================================================================
+   FLOU PROGRESSIF DU BAS — trois nappes superposées dont le rayon de flou
+   augmente vers le bord, chacune découpée par un dégradé : le contenu qui
+   sort de l'écran s'estompe au lieu d'être coupé net. Purement décoratif,
+   aucune interaction n'est interceptée (pointer-events: none) et l'ensemble
+   reste sous le dock mobile (z-index 44) et la barre d'actions des formulaires
+   (z-index 6).
+   ========================================================================== */
+.crm-bottomblur {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: 132px;
+  z-index: 5;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Le flou n'existe que sur mobile : sur desktop la barre latérale occupe la
+   première colonne et le défilement n'a pas besoin d'être estompé. */
+@media (min-width: 1024px) {
+  .crm-bottomblur {
+    display: none;
+  }
+}
+
+.crm-bottomblur > span {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: block;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 100%);
+}
+
+.crm-bottomblur > span:nth-child(1) {
+  height: 132px;
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+}
+
+.crm-bottomblur > span:nth-child(2) {
+  height: 92px;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.crm-bottomblur > span:nth-child(3) {
+  height: 54px;
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+
+/* Repli pour les navigateurs sans backdrop-filter : un voile crème qui joue
+   le même rôle d'estompe en bas de l'écran. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .crm-bottomblur > span {
+    background: linear-gradient(to top, var(--color-cream, #f7f5ef) 8%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .crm-bottomblur {
+    display: none;
+  }
+}
+
+@media print {
+  .crm-bottomblur {
+    display: none;
   }
 }
 

@@ -179,7 +179,7 @@ export function ProductsView({
         <PageHeader
           eyebrow="Catalogue"
           title="Biens & produits"
-          description="Créez un bien ici : publié, il apparaît sur « Propriétés & Projets » et sur sa fiche project-details."
+          description="Créez un bien : publié, il paraît sur le site."
           actions={
             <Button variant="coral" onClick={openCreate}>
               <Plus className="size-4" /> Nouveau produit
@@ -405,9 +405,7 @@ export function ProductsView({
         ))}
 
         {filtered.length === 0 ? (
-          <div className="col-span-full rounded-3xl border border-dashed border-ink/12 bg-white/60 p-12 text-center text-[13px] text-muted">
-            Aucun bien pour ces critères. Cliquez « Nouveau produit » pour en créer un.
-          </div>
+          <div className="col-span-full rounded-3xl border border-dashed border-ink/12 bg-white/60 p-12 text-center text-[13px] text-muted">Aucun bien pour ces critères.</div>
         ) : null}
       </div>
 
@@ -415,7 +413,7 @@ export function ProductsView({
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? "Modifier le bien" : "Nouveau produit"}
-        description="Les biens publiés alimentent la liste « Propriétés & Projets » et la fiche project-details."
+        description="Les biens publiés alimentent le site."
         size="lg"
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

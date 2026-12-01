@@ -128,7 +128,7 @@ export function ShopView({
         <PageHeader
           eyebrow="Boutique"
           title="Produits à vendre & à louer"
-          description="Matériel et équipements de la maison : chaque article est vendu ou loué, avec son stock et son prix."
+          description="Matériel vendu ou loué, avec stock et prix."
           actions={
             <Button variant="coral" onClick={openCreate}>
               <Plus className="size-4" /> Nouvel article
@@ -279,9 +279,7 @@ export function ShopView({
         ))}
 
         {filtered.length === 0 ? (
-          <div className="col-span-full rounded-3xl border border-dashed border-ink/12 bg-white/60 p-12 text-center text-[13px] text-muted">
-            Aucun article pour ces critères. Cliquez « Nouvel article » pour en créer un.
-          </div>
+          <div className="col-span-full rounded-3xl border border-dashed border-ink/12 bg-white/60 p-12 text-center text-[13px] text-muted">Aucun article pour ces critères.</div>
         ) : null}
       </div>
 
@@ -289,7 +287,7 @@ export function ShopView({
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? "Modifier l'article" : "Nouvel article"}
-        description="Un article est soit vendu, soit loué : le type détermine son prix et son unité."
+        description="Vendu ou loué : le type fixe prix et unité."
         size="lg"
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

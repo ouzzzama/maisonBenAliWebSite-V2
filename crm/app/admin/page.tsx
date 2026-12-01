@@ -38,7 +38,7 @@ export default async function DashboardPage() {
       <PageHeader
         eyebrow="Vue d'ensemble"
         title="Tableau de bord"
-        description="Activité commerciale, trésorerie et opérations en un seul écran."
+        description="Ventes, trésorerie et opérations du jour."
         actions={
           <div className="flex items-center gap-2">
             <Link

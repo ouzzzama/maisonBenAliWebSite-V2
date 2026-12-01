@@ -639,11 +639,24 @@ Version: 1.0
             return pinTopOffset + maxCompHeight + 35;
         }
 
+        /* Le CTA « Voir toutes nos propriétés » est dans le flux, sous les
+           cartes : tant que celles-ci restent épinglées, il remonte et passe
+           par-dessus leur bas de carte. On libère donc les épingles dès que
+           le bouton arrive 48px sous la pile de cartes, et non à la fin de la
+           section. */
+        let cta = document.querySelector(".renvia-project_one .renvia-button--end");
+        let endTrigger = cta || ".renvia-project_one";
+        function pinEnd() {
+            if (!cta) return "bottom " + (getStopViewportY() + 108) + "px";
+            let stackBottom = pinTopOffset + (cards[cards.length - 1].offsetHeight || 330);
+            return "top " + (stackBottom + 48) + "px";
+        }
+
         ScrollTrigger.create({
             trigger: ".renvia-project_one .renvia-content-box",
-            endTrigger: ".renvia-project_one",
+            endTrigger: endTrigger,
             start: "top " + pinTopOffset + "px",
-            end: () => "bottom " + (getStopViewportY() + 108) + "px",
+            end: pinEnd,
             pin: ".renvia-project_one .renvia-content-box",
             pinSpacing: false,
             markers: false
@@ -652,9 +665,9 @@ Version: 1.0
         cards.forEach((card, index) => {
             ScrollTrigger.create({
                 trigger: card,
-                endTrigger: ".renvia-project_one",
+                endTrigger: endTrigger,
                 start: "top " + pinTopOffset + "px",
-                end: () => "bottom " + (getStopViewportY() + 108) + "px",
+                end: pinEnd,
                 pin: true,
                 pinSpacing: false,
                 scrub: true,

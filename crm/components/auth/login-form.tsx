@@ -106,9 +106,7 @@ export function LoginForm({
           >
             Accès administrateur
           </h2>
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
-            Un code de vérification sera envoyé à l&apos;adresse e-mail autorisée.
-          </p>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">Un code sera envoyé à l&apos;adresse autorisée.</p>
 
           <form onSubmit={requestCode} className={compact ? "mt-4 space-y-3" : "mt-6 space-y-4"}>
             <label className="block">

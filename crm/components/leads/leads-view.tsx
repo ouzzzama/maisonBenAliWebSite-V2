@@ -325,25 +325,29 @@ export function LeadsView({ initial }: { initial: Lead[] }) {
               <Label>Société</Label>
               <Input {...form.register("company")} placeholder="Optionnel" />
             </div>
-            <div>
-              <Label>Statut</Label>
-              <Select {...form.register("status")}>
-                {STATUS_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div>
-              <Label>Intérêt</Label>
-              <Select {...form.register("interest")}>
-                {INTEREST_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
+            {/* Les deux listes déroulantes tiennent sur une ligne, même sur
+                téléphone : moins de hauteur, donc moins de défilement. */}
+            <div className="grid grid-cols-2 gap-3 sm:col-span-2">
+              <div>
+                <Label>Statut</Label>
+                <Select {...form.register("status")}>
+                  {STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <Label>Intérêt</Label>
+                <Select {...form.register("interest")}>
+                  {INTEREST_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
             </div>
             <div>
               <Label>Source</Label>

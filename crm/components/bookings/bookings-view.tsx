@@ -409,7 +409,7 @@ export function BookingsView({ initial }: { initial: Booking[] }) {
       <PageHeader
         eyebrow="Opérations"
         title="Réservations & rendez-vous"
-        description="Visites, estimations, conciergerie : planning et suivi des statuts."
+        description="Visites, estimations et conciergerie."
         actions={
           <Button variant="coral" onClick={openCreate}>
             <Plus className="size-4" /> Nouvelle réservation
@@ -469,9 +469,7 @@ export function BookingsView({ initial }: { initial: Booking[] }) {
         <>
           {filters.status ? null : (
             <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-2.5 py-1 text-[11px] font-medium text-ink/55">
-              <GripVertical className="size-3.5" />
-              Glissez une réservation d&apos;une colonne à l&apos;autre pour changer son statut.
-            </p>
+              <GripVertical className="size-3.5" />Glissez une carte pour changer son statut.</p>
           )}
 
           {/* Une colonne par statut, ordonnée par date de rendez-vous. */}
@@ -776,7 +774,7 @@ export function BookingsView({ initial }: { initial: Booking[] }) {
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? `Réservation ${editing.reference}` : "Nouvelle réservation"}
-        description="La réservation peut générer une transaction dans le module Finances."
+        description="Crée aussi une transaction dans Finances."
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">

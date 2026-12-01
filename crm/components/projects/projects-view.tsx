@@ -347,7 +347,7 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
       <PageHeader
         eyebrow="Portefeuille"
         title="Projets"
-        description="Promotions, rénovations et études : jalons, budgets et avancement."
+        description="Promotions et rénovations : jalons, budgets, avancement."
         actions={
           <Button variant="coral" onClick={openCreate}>
             <Plus className="size-4" /> Nouveau projet
@@ -630,7 +630,7 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? "Modifier le projet" : "Nouveau projet"}
-        description="Découpez le chantier en jalons cochables : un titre et une échéance par étape."
+        description="Un titre et une échéance par jalon."
         size="lg"
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -700,9 +700,7 @@ export function ProjectsView({ initial }: { initial: Project[] }) {
           <div>
             <Label>Jalons</Label>
             <MilestonesEditor value={milestonesDraft} onChange={setMilestonesDraft} />
-            <p className="mt-1.5 text-[11px] text-muted">
-              Cochez une étape terminée : l’avancement du projet se met à jour automatiquement.
-            </p>
+            <p className="mt-1.5 text-[11px] text-muted">L’avancement se met à jour automatiquement.</p>
           </div>
           <div className="crm-form-actions flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>

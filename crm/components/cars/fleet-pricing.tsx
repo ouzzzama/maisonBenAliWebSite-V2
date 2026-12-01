@@ -101,10 +101,7 @@ export function FleetPricing({ initial }: { initial: Vehicle[] }) {
     <section className="rounded-2xl border border-black/5 bg-white p-5 sm:p-6">
       <div className="mb-5 flex flex-col gap-1">
         <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">Tarifs de la flotte</h2>
-        <p className="max-w-3xl text-[12.5px] leading-relaxed text-muted">
-          Ces prix alimentent directement les cartes du marché et les fiches véhicule du site. Un champ vide laisse
-          « Tarif sur demande ». Journée et semaine en MAD ; la haute saison s&apos;applique selon la note affichée.
-        </p>
+        <p className="max-w-3xl text-[12.5px] leading-relaxed text-muted">Prix affichés sur le site. Vide = « sur demande ». Journée et semaine en MAD.</p>
       </div>
 
       {error ? (

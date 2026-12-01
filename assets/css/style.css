@@ -6638,24 +6638,45 @@ section.benali-cars-banner-sec,
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
 }
 
+/* Bouton flèche des cartes services : pastille blanche pleine, encre foncée,
+   ombre portée nette sur la photo ; au survol elle se remplit de la couleur de
+   la carte et la flèche se redresse. */
 .step-card-01 .flip-card-front .front-icon-btn,
 .step-card-02 .flip-card-front .front-icon-btn,
 .step-card-03 .flip-card-front .front-icon-btn,
 .step-card-04 .flip-card-front .front-icon-btn {
-  background: rgba(255, 255, 255, 0.25) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.45) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  width: 56px !important;
+  height: 56px !important;
+  background: #ffffff !important;
+  color: #0c2136 !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    0 16px 32px -14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-size: 17px !important;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.4s ease !important;
 }
 
 .step-card-01:hover .flip-card-front .front-icon-btn,
 .step-card-02:hover .flip-card-front .front-icon-btn,
 .step-card-03:hover .flip-card-front .front-icon-btn,
 .step-card-04:hover .flip-card-front .front-icon-btn {
-  background: #ffffff !important;
-  color: #0c2136 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 22px 40px -16px rgba(0, 0, 0, 0.8) !important;
 }
+
+.step-card-01:hover .flip-card-front .front-icon-btn { background: #0c2136 !important; }
+.step-card-02:hover .flip-card-front .front-icon-btn { background: #a0140f !important; }
+.step-card-03:hover .flip-card-front .front-icon-btn { background: #15483d !important; }
+.step-card-04:hover .flip-card-front .front-icon-btn { background: #825f23 !important; }
 
 .flip-card-back img {
   display: none !important;
@@ -8841,7 +8862,7 @@ section.about-hero-showcase-section {
     to bottom,
     transparent 0px,
     transparent 36px,
-    rgba(215, 224, 235, 0.65) 37px,
+    rgba(176, 140, 62, 0.32) 37px,
     transparent 38px
   ) !important;
   mask-image: radial-gradient(

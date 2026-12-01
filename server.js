@@ -48,6 +48,11 @@ app.use((req, res, next) => {
   next();
 });
 
+/* Ancienne page de réservation supprimée : les demandes passent par contact. */
+app.get(["/reservation", "/reservation.html"], (req, res) => {
+  res.redirect(301, "/contact");
+});
+
 app.use(express.static(__dirname, { extensions: ["html"], dotfiles: "ignore" }));
 
 // Reservation intake (property visits + Benali Cars rental requests)

@@ -172,7 +172,7 @@ export function StockView({
       <PageHeader
         eyebrow="Catalogue"
         title="Gestion de stock"
-        description="Biens à vendre, biens à louer, projets VEFA et Benali Cars sur une seule page : basculez de catalogue avec les boutons, puis affinez par catégorie de bien."
+        description="Vente, location, VEFA et Benali Cars : basculez de catalogue."
         actions={
           <>
             <Link

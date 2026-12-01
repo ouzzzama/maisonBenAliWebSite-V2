@@ -9,6 +9,9 @@
   RewriteCond %{REQUEST_URI} ^/maisonBenAliWebSite/(.*)$ [NC]
   RewriteRule ^maisonBenAliWebSite/(.*)$ https://maisonbenali.com/$1 [R=301,L]
 
+  # Ancienne page de réservation supprimée : les demandes passent par contact
+  RewriteRule ^reservation(\.html)?$ /contact [R=301,L]
+
   # Clean URLs (optional: serve html extension automatically if omitted)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

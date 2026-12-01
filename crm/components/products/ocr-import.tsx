@@ -81,10 +81,7 @@ export function OcrImport({ onExtract }: { onExtract: (data: ParsedListing) => v
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[12.5px] font-semibold text-ink">Remplir depuis une image</p>
-          <p className="text-[11px] leading-snug text-muted">
-            Affiche, annonce WhatsApp ou fiche d&apos;agence : le texte est lu sur ton ordinateur, rien
-            n&apos;est envoyé en ligne.
-          </p>
+          <p className="text-[11px] leading-snug text-muted">Lu sur ton ordinateur, rien n&apos;est envoyé en ligne.</p>
         </div>
         <input
           ref={inputRef}

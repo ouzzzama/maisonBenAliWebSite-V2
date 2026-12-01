@@ -216,7 +216,7 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
       <PageHeader
         eyebrow="Communication"
         title="Boîte de réception"
-        description="Boîte Hostinger (IMAP / SMTP) : messages relevés, répondus et convertibles en lead depuis le CRM."
+        description="Boîte Hostinger : messages reçus, réponses et conversion en lead."
         actions={
           <div className="flex items-center gap-2">
             <Pill className="bg-white px-3 py-1.5 text-[11px] text-ink/60 ring-1 ring-ink/10">
@@ -416,9 +416,7 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
                   className="min-h-[92px]"
                 />
                 <div className="mt-2 flex min-w-0 items-center justify-between gap-3">
-                  <p className="min-w-0 text-[10.5px] text-ink/40">
-                    Envoyé depuis direction@maisonbenali.com via Hostinger (SMTP) et enregistré dans le fil.
-                  </p>
+                  <p className="min-w-0 text-[10.5px] text-ink/40">Envoyé via Hostinger et enregistré dans le fil.</p>
                   <Button
                     variant="coral"
                     size="sm"
@@ -435,9 +433,7 @@ export function InboxView({ initial }: { initial: EmailMessage[] }) {
               <div>
                 <InboxIcon className="mx-auto mb-3 size-8 text-ink/20" />
                 <p className="text-[13px] font-medium text-ink/60">Sélectionnez un message</p>
-                <p className="mt-1 text-[11.5px] text-muted">
-                  Le fil complet, les actions et la réponse s&apos;affichent ici.
-                </p>
+                <p className="mt-1 text-[11.5px] text-muted">Sélectionnez un message.</p>
               </div>
             </div>
           )}

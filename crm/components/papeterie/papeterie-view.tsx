@@ -345,7 +345,7 @@ export function PapeterieView({
       <PageHeader
         eyebrow="Papeterie"
         title="Papeterie & documents"
-        description="Factures, devis, contrats et reçus prêts à imprimer, plus la bibliothèque des fichiers de la maison : logo, tampon, formulaires et modèles."
+        description="Factures, devis, contrats et fichiers de la maison."
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
@@ -429,10 +429,7 @@ export function PapeterieView({
           </div>
 
           {filteredDocs.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-ink/12 bg-cream/50 px-4 py-10 text-center text-[12px] text-muted">
-              Aucun document. Créez une facture ou un devis : le numéro, les totaux et l&apos;en-tête
-              sont générés automatiquement.
-            </p>
+            <p className="rounded-2xl border border-dashed border-ink/12 bg-cream/50 px-4 py-10 text-center text-[12px] text-muted">Aucun document.</p>
           ) : (
             <ul className="divide-y divide-ink/6">
               {filteredDocs.map((entry) => {
@@ -527,10 +524,7 @@ export function PapeterieView({
           </div>
 
           {files.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-ink/12 bg-cream/50 px-4 py-10 text-center text-[12px] text-muted">
-              Aucun fichier. Importez le logo, le tampon ou un modèle : ils restent disponibles pour
-              les documents (en-tête, signature) et se téléchargent ici.
-            </p>
+            <p className="rounded-2xl border border-dashed border-ink/12 bg-cream/50 px-4 py-10 text-center text-[12px] text-muted">Aucun fichier.</p>
           ) : (
             <ul className="grid grid-cols-2 gap-2">
               {files.map((file) => {
@@ -601,9 +595,7 @@ export function PapeterieView({
             <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">
               Identité imprimée
             </h2>
-            <p className="text-[11.5px] text-muted">
-              Ces informations composent l&apos;en-tête et le pied de tous les documents.
-            </p>
+            <p className="text-[11.5px] text-muted">En-tête et pied de tous les documents.</p>
           </div>
           <div className="flex items-center gap-2">
             {profileSaved ? (
@@ -657,7 +649,7 @@ export function PapeterieView({
         open={editorOpen}
         onClose={() => setEditorOpen(false)}
         title={editing ? `Modifier ${editing.number}` : "Nouveau document"}
-        description="Le document est enregistré dans la papeterie et prêt à imprimer."
+        description="Document enregistré, prêt à imprimer."
       >
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-3">
@@ -850,7 +842,7 @@ export function PapeterieView({
         open={!!doc}
         onClose={() => setPreviewDoc(null)}
         title="Aperçu du document"
-        description="Ctrl+P (ou Imprimer) enregistre le document en PDF au format A4."
+        description="Ctrl+P enregistre le PDF (A4)."
       >
         {doc ? (
           <div>

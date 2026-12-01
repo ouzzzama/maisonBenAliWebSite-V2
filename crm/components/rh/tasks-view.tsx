@@ -248,7 +248,7 @@ export function TasksView({ initial }: { initial: Task[] }) {
       <PageHeader
         eyebrow="Ressources humaines"
         title="Tâches & équipe"
-        description="Répartissez les tâches par pôle — commercial, réception, gestion de stock — et suivez ce qui est fait."
+        description="Tâches par pôle, suivi de l'avancement."
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => setAccessOpen(true)}>
@@ -461,7 +461,7 @@ export function TasksView({ initial }: { initial: Task[] }) {
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? "Modifier la tâche" : "Nouvelle tâche"}
-        description="Choisissez le pôle et le membre de l'équipe qui s'en occupe."
+        description="Pôle et membre responsables."
       >
         <form onSubmit={onSubmit} className="flex h-full flex-col gap-4">
           <div>
@@ -586,7 +586,7 @@ export function TasksView({ initial }: { initial: Task[] }) {
         open={accessOpen}
         onClose={() => setAccessOpen(false)}
         title="Accès par tâches"
-        description="Chaque lien ouvre la page Tâches limitée aux tâches de la personne. Sans lien, la direction voit toute l'équipe."
+        description="Chaque lien ouvre la page Tâches filtrée sur la personne."
       >
         <div className="space-y-2">
           {TEAM.map((member) => {

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { Viewport } from "next";
 import { getSession } from "@/lib/auth-server";
 import { Sidebar } from "@/components/admin/sidebar";
+import { DockFormProvider } from "@/components/admin/dock-form";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!session) redirect("/login");
 
   return (
+    /* DockFormProvider : sur mobile, les formulaires se rendent dans le
+       panneau du dock (voir components/admin/dock-form.tsx). */
+    <DockFormProvider>
     <div className="min-h-dvh bg-cream lg:grid lg:h-dvh lg:grid-cols-[262px_minmax(0,1fr)] lg:overflow-hidden">
       <Sidebar user={{ email: session.email, name: session.name }} />
       {/* .crm-shell : la colonne se resserre quand un panneau latéral droit
@@ -43,6 +47,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </span>
         </footer>
       </div>
+      {/* Flou progressif du bas de fenêtre : trois nappes de flou croissant qui
+          estompent le contenu au bord de l'écran (voir .crm-bottomblur). */}
+      <div className="crm-bottomblur" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
     </div>
+    </DockFormProvider>
   );
 }

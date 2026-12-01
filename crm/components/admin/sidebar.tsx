@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useDockForm } from "@/components/admin/dock-form";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BarChart3,
@@ -75,9 +76,11 @@ const NAV_GROUPS: NavGroup[] = [
 
 /** Raccourcis en pastilles autour du cercle du dock, comme sur le site. */
 const DOCK_SHORTCUTS: { href: string; label: string; icon: LucideIcon }[] = [
+  /* deux pastilles de chaque côté du cercle : la liste est coupée en deux
+     (slice(0, 2) à gauche, slice(2) à droite) */
   { href: "/admin", label: "Accueil", icon: LayoutDashboard },
   { href: "/admin/stock", label: "Stock", icon: Package },
-  { href: "/admin/projects", label: "Projets", icon: FolderKanban },
+  { href: "/admin/bookings", label: "Réservations", icon: CalendarDays },
   { href: "/admin/leads", label: "Leads", icon: UserSquare2 },
 ];
 
@@ -102,10 +105,16 @@ const DOCK_SHORT_LABEL: Record<string, string> = {
   "/admin/announcement": "Bandeau",
 };
 
-const DOCK_TILES: NavItem[] = NAV_GROUPS.flatMap((group) => group.items).map((item) => ({
-  ...item,
-  label: DOCK_SHORT_LABEL[item.href] ?? item.label,
-}));
+/* La tuile « Projets » est retirée du menu du dock (mobile). La page reste
+   accessible depuis le menu latéral, sur desktop. */
+const DOCK_HIDDEN = new Set(["/admin/projects"]);
+
+const DOCK_TILES: NavItem[] = NAV_GROUPS.flatMap((group) => group.items)
+  .filter((item) => !DOCK_HIDDEN.has(item.href))
+  .map((item) => ({
+    ...item,
+    label: DOCK_SHORT_LABEL[item.href] ?? item.label,
+  }));
 
 const DOCK_FULL_LABEL: Record<string, string> = Object.fromEntries(
   NAV_GROUPS.flatMap((group) => group.items).map((item) => [item.href, item.label])
@@ -289,6 +298,8 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
   const deal = searchParams.get("deal") ?? "";
   const [open, setOpen] = React.useState(false);
   const { signOut, pending } = useSignOut();
+  /* Quand un formulaire s'ouvre, le panneau se transforme en formulaire. */
+  const { setHost, active: formActive } = useDockForm();
 
   const rootRef = React.useRef<HTMLDivElement>(null);
   const shapeRef = React.useRef<HTMLDivElement>(null);
@@ -305,6 +316,25 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
     const list = listRef.current;
     if (!shape || !panel || !list) return;
 
+    /* Formulaire ouvert : le panneau prend une grande feuille arrondie et
+       laisse le formulaire occuper toute la surface. */
+    if (formActive) {
+      const width = Math.min(400, window.innerWidth - 16);
+      const height = Math.min(window.innerHeight - 24, 780);
+      shape.style.width = `${width}px`;
+      shape.style.height = `${height}px`;
+      shape.style.borderRadius = "26px";
+      panel.style.top = "10px";
+      panel.style.left = "10px";
+      panel.style.right = "10px";
+      panel.style.bottom = "10px";
+      panel.style.width = `${width - 20}px`;
+      list.style.maxHeight = "none";
+      return;
+    }
+
+    panel.style.bottom = "";
+
     const narrow = window.innerWidth <= 480;
     const width = Math.min(340, window.innerWidth - 28);
     const insetX = narrow ? 16 : 18;
@@ -320,7 +350,7 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
     shape.style.height = `${height}px`;
     shape.style.borderRadius = `${narrow ? 24 : 26}px`;
     list.style.maxHeight = `${height - pad}px`;
-  }, []);
+  }, [formActive]);
 
   React.useLayoutEffect(() => {
     if (!open) {
@@ -337,15 +367,21 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", applySize);
     };
-  }, [open, applySize]);
+  }, [open, formActive, applySize]);
 
-  /* Un changement de page referme le dock. */
+  /* Formulaire ouvert : le panneau s'ouvre de lui-même. */
   React.useEffect(() => {
+    if (formActive) setOpen(true);
+  }, [formActive]);
+
+  /* Un changement de page referme le dock (sauf pendant un formulaire). */
+  React.useEffect(() => {
+    if (formActive) return;
     setOpen(false);
-  }, [pathname]);
+  }, [pathname, formActive]);
 
   React.useEffect(() => {
-    if (!open) return;
+    if (!open || formActive) return;
 
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
@@ -360,7 +396,7 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, formActive]);
 
   const delay = (index: number) => (open ? `${0.16 + index * 0.02}s` : "0s");
 
@@ -385,7 +421,8 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
         ))}
       </div>
 
-      <div ref={shapeRef} className="crm-dock__shape">
+      <div ref={shapeRef} className={cn("crm-dock__shape", formActive && "is-form")}>
+        {formActive ? null : (
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
@@ -408,6 +445,7 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
             <i />
           </span>
         </button>
+        )}
 
         <nav
           ref={panelRef}
@@ -417,6 +455,9 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
           className="crm-dock__panel"
         >
           <div ref={listRef} className="crm-dock__scroll">
+            {formActive ? <div ref={setHost} className="crm-dock__form" /> : null}
+            {formActive ? null : (
+            <>
             <div className="crm-dock__grid">
               {DOCK_TILES.map((item, index) => {
                 const Icon = item.icon;
@@ -463,6 +504,8 @@ function MobileDock({ user }: { user: { email: string; name: string } }) {
                 </button>
               </div>
             </div>
+            </>
+            )}
           </div>
         </nav>
       </div>
@@ -479,15 +522,15 @@ export function Sidebar({ user }: { user: { email: string; name: string } }) {
   return (
     <>
       {/* mobile top bar — le menu passe par le dock flottant */}
-      <div className="crm-topbar sticky top-0 z-30 flex items-center border-b border-ink/8 bg-white px-4 lg:hidden">
-        <Link href="/admin" className="flex items-center">
+      <div className="crm-topbar sticky top-0 z-30 flex items-center justify-center border-b border-ink/8 bg-white px-4 lg:hidden">
+        <Link href="/admin" className="flex items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/maison-benali-logo.svg"
             alt="Maison Benali — Espace CRM"
-            width={147}
-            height={36}
-            className="h-7 w-auto"
+            width={184}
+            height={45}
+            className="h-10 w-auto"
           />
         </Link>
       </div>

@@ -1,8 +1,8 @@
 /* ==========================================================================
    MODE SOMBRE — bascule + mémorisation
    Le thème est appliqué avant le premier rendu par un script inline dans le
-   <head> ; ce fichier ajoute le bouton (soleil / lune) dans l'en-tête,
-   gère le clic, la mémoire locale et le suivi du réglage système.
+   <head> ; ce fichier gère la bascule (dock flottant), la mémoire locale et le
+   suivi du réglage système. Aucun bouton n'est ajouté à l'en-tête.
    ========================================================================== */
 (function () {
   "use strict";
@@ -11,8 +11,8 @@
   var root = document.documentElement;
   var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
-  /* Pages Benali Cars : le contenu reste celui du mode clair, seuls l'en-tête
-     et le dock flottant passent en sombre (attribut data-chrome). */
+  /* Pages Benali Cars : le mode sombre ne s'y applique pas du tout, ni le
+     contenu ni l'en-tête ni le dock — elles restent en thème clair. */
   var CARS_PAGES = /(^|\/)(benali-cars|voiture-details)(\.html)?\/?$/i;
 
   function isCarsPage() {
@@ -42,14 +42,13 @@
   }
 
   function apply(theme, animate) {
-    var dark = theme === "dark";
-    var chromeOnly = dark && isCarsPage();
+    var cars = isCarsPage();
+    var dark = theme === "dark" && !cars;
 
     root.removeAttribute("data-theme");
     root.removeAttribute("data-chrome");
 
-    if (chromeOnly) {
-      root.setAttribute("data-chrome", "dark");
+    if (cars) {
       root.setAttribute("data-cars-page", "");
     } else if (dark) {
       root.setAttribute("data-theme", "dark");
@@ -61,10 +60,7 @@
       }, 600);
     }
     swapLogos(dark);
-    sync();
   }
-
-  var toggles = [];
 
   /* Le logo existe en deux versions : encre foncée / blanche. */
   function swapLogos(dark) {
@@ -85,48 +81,10 @@
     }
   }
 
-  function sync() {
-    var dark = isDark();
-    toggles.forEach(function (button) {
-      button.setAttribute("aria-pressed", dark ? "true" : "false");
-      button.setAttribute("aria-label", dark ? "Passer au mode clair" : "Passer au mode sombre");
-      button.setAttribute("title", dark ? "Mode clair" : "Mode sombre");
-    });
-  }
-
   function toggle() {
     var next = isDark() ? "light" : "dark";
     save(next);
     apply(next, true);
-  }
-
-  var SUN =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
-    '<circle cx="12" cy="12" r="4.2"/>' +
-    '<path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>' +
-    "</svg>";
-
-  var MOON =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5 8.9 8.9 0 1 0 20.5 14.4Z"/>' +
-    "</svg>";
-
-  function mount() {
-    if (document.querySelector(".mb-theme-toggle")) return;
-    var host = document.querySelector(".header-area .nav-right-item");
-    if (!host) host = document.querySelector(".nav-right-item");
-    if (!host) return;
-
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "mb-theme-toggle";
-    button.innerHTML =
-      '<span class="mb-theme-toggle__icon mb-theme-toggle__icon--sun">' + SUN + "</span>" +
-      '<span class="mb-theme-toggle__icon mb-theme-toggle__icon--moon">' + MOON + "</span>";
-    button.addEventListener("click", toggle);
-    host.insertBefore(button, host.firstChild);
-    toggles.push(button);
-    sync();
   }
 
   if (stored() === null && media && media.addEventListener) {
@@ -137,7 +95,6 @@
   }
 
   function boot() {
-    mount();
     swapLogos(isDark());
   }
 
@@ -147,9 +104,8 @@
     boot();
   }
 
-  /* Les menus reconstruits (overlay, navigation) peuvent retirer le bouton. */
+  /* Les logos peuvent être réécrits par les menus reconstruits. */
   var observer = new MutationObserver(function () {
-    if (!document.querySelector(".mb-theme-toggle")) mount();
     swapLogos(isDark());
   });
   document.addEventListener("DOMContentLoaded", function () {

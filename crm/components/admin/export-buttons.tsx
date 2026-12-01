@@ -68,7 +68,7 @@ export function ExportButtons({
         type="button"
         onClick={handleSheet}
         disabled={disabled}
-        title="Copie les lignes et ouvre un nouveau Google Sheet : collez avec Ctrl+V"
+        title="Copie les lignes à coller dans un Google Sheet (Ctrl+V)"
         className={base}
       >
         <Sheet className="size-3.5" /> Google Sheet

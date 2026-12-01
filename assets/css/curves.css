@@ -177,7 +177,9 @@ section#ecosysteme-roadmap.curve-bottom::after {
   position: absolute !important;
   inset: 0 !important;
   z-index: -1 !important;
-  background: #f8fafc !important;
+  /* Fond doré (champagne → or) à la place du blanc : même couche de fond,
+     l'arc de section reste identique. */
+  background: linear-gradient(158deg, #fdf7e7 0%, #f6e6bd 34%, #ebd39b 66%, #dcbb78 100%) !important;
   -webkit-clip-path: var(--mb-arch) !important;
   clip-path: var(--mb-arch) !important;
   pointer-events: none !important;

@@ -102,7 +102,7 @@ export function BlogView({ initial }: { initial: Post[] }) {
       <PageHeader
         eyebrow="Contenus"
         title="Blog"
-        description="Rédigez un article ici : publié, il apparaît sur « Blog » et sur sa page d'article."
+        description="Rédigez un article : publié, il paraît sur le site."
         actions={
           <Button variant="coral" onClick={openCreate}>
             <Plus className="size-4" /> Nouvel article
@@ -248,7 +248,7 @@ export function BlogView({ initial }: { initial: Post[] }) {
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? "Modifier l'article" : "Nouvel article"}
-        description="Le titre, l’image, le résumé et le texte alimentent la page Blog et la page de l’article."
+        description="Ces champs alimentent la page Blog et l’article."
         size="lg"
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -294,7 +294,7 @@ export function BlogView({ initial }: { initial: Post[] }) {
           </div>
 
           <div>
-            <Label>Contenu de l’article — une ligne vide sépare les paragraphes</Label>
+            <Label>Texte de l’article — ligne vide = nouveau paragraphe</Label>
             <Textarea {...form.register("content")} className="min-h-56" />
             <FieldError>{form.formState.errors.content?.message}</FieldError>
           </div>

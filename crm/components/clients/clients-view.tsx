@@ -208,7 +208,7 @@ export function ClientsView({
       <PageHeader
         eyebrow="CRM"
         title="Clients"
-        description="Base clients consolidée, segments et historique d'opérations."
+        description="Base clients et historique."
         actions={
           <Button onClick={openCreate}>
             <Plus className="size-4" /> Nouveau client
@@ -250,7 +250,7 @@ export function ClientsView({
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? "Modifier le client" : "Nouveau client"}
-        description="Les coordonnées alimentent les réservations et la facturation."
+        description="Utilisées pour réservations et facturation."
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">

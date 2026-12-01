@@ -202,10 +202,7 @@ export function AnnouncementForm({ initial }: { initial: Announcement }) {
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">
               Aperçu en direct
             </h2>
-            <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted">
-              Cliquez un texte du bandeau pour le modifier sur place : badge, messages, bouton.
-              L&apos;aperçu suit l&apos;accueil du site au pixel près.
-            </p>
+            <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted">Cliquez un texte pour le modifier ; l&apos;aperçu suit le site.</p>
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] font-semibold text-ink">
             <span className="relative inline-flex h-5 w-9 items-center rounded-full bg-ink/15 transition has-[:checked]:bg-emerald-500">
@@ -307,9 +304,7 @@ export function AnnouncementForm({ initial }: { initial: Announcement }) {
           </div>
 
           {!active ? (
-            <p className="mt-2 text-center text-[11px] font-semibold text-ink/45">
-              Bandeau masqué sur le site — activez l&apos;interrupteur pour le publier.
-            </p>
+            <p className="mt-2 text-center text-[11px] font-semibold text-ink/45">Masqué sur le site — activez pour publier.</p>
           ) : null}
         </div>
 
@@ -348,10 +343,7 @@ export function AnnouncementForm({ initial }: { initial: Announcement }) {
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">
               Thèmes enregistrés
             </h2>
-            <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted">
-              Figez un bandeau complet (badge, messages, bouton) puis relancez-le en un clic,
-              sans ressaisie.
-            </p>
+            <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted">Enregistrez un bandeau pour le relancer en un clic.</p>
           </div>
           {notice ? (
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11.5px] font-semibold text-emerald-700">
@@ -384,10 +376,7 @@ export function AnnouncementForm({ initial }: { initial: Announcement }) {
         </div>
 
         {themes.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-ink/12 bg-cream/50 px-4 py-6 text-center text-[12px] text-muted">
-            Aucun thème pour l&apos;instant. Réglez le bandeau ci-dessus puis enregistrez-le sous un
-            nom pour le relancer plus tard.
-          </p>
+          <p className="mt-4 rounded-2xl border border-dashed border-ink/12 bg-cream/50 px-4 py-6 text-center text-[12px] text-muted">Aucun thème enregistré.</p>
         ) : (
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {themes.map((theme) => (

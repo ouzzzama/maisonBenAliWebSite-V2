@@ -4,6 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDockForm } from "@/components/admin/dock-form";
 
 /**
  * Panneau latéral droit, dans le flux de la page.
@@ -28,7 +29,23 @@ export function Dialog({
   children: React.ReactNode;
   size?: "sm" | "md" | "lg";
 }) {
+  const { host, setActive, hasProvider } = useDockForm();
+  /* Mobile : le panneau se rend dans le dock orange du menu (il se transforme
+     en formulaire). Desktop : portail classique sur le bord droit. */
+  const [mobile, setMobile] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    const query = window.matchMedia("(max-width: 1023.98px)");
+    const sync = () => setMobile(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  /* Sur mobile, dans le back-office, le formulaire appartient au dock. */
+  const dockMode = mobile && hasProvider;
+  const inDock = dockMode && Boolean(host);
   /* visible garde le panneau monté le temps de l'animation de sortie */
   const [visible, setVisible] = React.useState(false);
   const [closing, setClosing] = React.useState(false);
@@ -90,22 +107,31 @@ export function Dialog({
     return () => document.body.classList.remove("crm-drawer-open");
   }, [visible]);
 
+  /* Le dock apprend qu'un formulaire est ouvert : il déploie son panneau et
+     affiche la zone où ce formulaire vient se poser. */
+  React.useEffect(() => {
+    if (!visible || !dockMode) return;
+    setActive(true);
+    document.body.classList.add("crm-dock-form");
+    return () => {
+      setActive(false);
+      document.body.classList.remove("crm-dock-form");
+    };
+  }, [visible, dockMode, setActive]);
+
   if (!mounted || !visible) return null;
 
   const state = closing ? "closed" : "open";
 
-  // Portal sur document.body : le panneau se pose au bord droit de l'écran,
-  // sans être rogné par le conteneur du back-office. Aucun voile : la page
-  // reste visible, elle se resserre simplement (cf. .crm-shell).
-  return createPortal(
-    <div className="fixed inset-y-0 right-0 z-50 flex justify-end">
+  const panel = (
       <div
         role="dialog"
         aria-label={title}
         data-state={state}
         aria-description={description || undefined}
         className={cn(
-          "crm-drawer relative z-10 flex h-full w-full flex-col border-l border-ink/10 bg-white",
+          "crm-drawer crm-dialog__panel w-full",
+          inDock && "is-in-dock",
           size === "sm" && "max-w-[420px]",
           size === "md" && "max-w-[560px]",
           size === "lg" && "max-w-[760px]",
@@ -129,7 +155,17 @@ export function Dialog({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
       </div>
-    </div>,
-    document.body
   );
+
+  /* Mobile : le formulaire se rend dans le panneau du dock orange. Le temps
+     que le dock monte sa zone d'accueil, rien n'est affiché (pas de feuille
+     blanche fugace). */
+  if (dockMode) {
+    return host ? createPortal(panel, host) : null;
+  }
+
+  // Portal sur document.body : le panneau se pose au bord droit de l'écran,
+  // sans être rogné par le conteneur du back-office. Aucun voile : la page
+  // reste visible, elle se resserre simplement (cf. .crm-shell).
+  return createPortal(<div className="crm-dialog">{panel}</div>, document.body);
 }

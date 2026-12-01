@@ -396,7 +396,10 @@ html[data-theme="dark"] :where(#smooth-content, body) :is(
   /* les cartes « luxury » (biens) sont déjà sombres : photo plein cadre, voile
      et texte blanc. Leurs sous-éléments portent « -card » dans leur classe et
      se faisaient repeindre en panneaux opaques — on les laisse intactes. */
-  [class*="-card"]:not(.hero-banner-card):not(.triad-card):not(.footer-brand-box):not([class*="badge"]):not([class*="flip-card"]):not([class*="luxury-"]):not(.luxury-product-card):not(.prop-cat-card),
+  /* `.front-card-action` contient « -card » : sans cette exclusion, le conteneur
+     de la pastille flèche recevait un fond anthracite (un carré derrière le
+     rond blanc). */
+  [class*="-card"]:not(.hero-banner-card):not(.triad-card):not(.footer-brand-box):not([class*="badge"]):not([class*="flip-card"]):not([class*="luxury-"]):not(.luxury-product-card):not(.prop-cat-card):not(.front-card-action),
   [class*="-frame"],
   [class*="-panel"],
   .post-thumbnail
@@ -630,100 +633,6 @@ html[data-theme="dark"] .offcanvas__overlay {
 }
 
 /* ==========================================================================
-   9. BOUTON DE THÈME (injecté par dark-mode.js)
-   ========================================================================== */
-
-.mb-theme-toggle {
-  --mb-toggle-size: 42px;
-  position: relative;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--mb-toggle-size);
-  height: var(--mb-toggle-size);
-  margin-right: 12px;
-  border-radius: 50%;
-  border: 1px solid rgba(12, 33, 54, 0.14);
-  background: #ffffff;
-  color: #0c2136;
-  cursor: pointer;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    border-color 0.4s ease,
-    background-color 0.4s ease,
-    color 0.4s ease,
-    box-shadow 0.4s ease,
-    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.mb-theme-toggle:hover {
-  transform: translateY(-1px);
-  border-color: rgba(216, 176, 84, 0.6);
-  box-shadow: 0 8px 20px -12px rgba(216, 176, 84, 0.8);
-}
-
-.mb-theme-toggle:focus-visible {
-  outline: 2px solid #d8b054;
-  outline-offset: 3px;
-}
-
-.mb-theme-toggle__icon {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  transition:
-    opacity 0.45s ease,
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.mb-theme-toggle__icon svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-.mb-theme-toggle__icon--moon {
-  opacity: 0;
-  transform: rotate(-60deg) scale(0.6);
-}
-
-.mb-theme-toggle__icon--sun {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
-}
-
-:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-theme-toggle {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--mb-line-strong);
-  color: var(--mb-gold-1);
-}
-
-:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-theme-toggle:hover {
-  border-color: rgba(216, 176, 84, 0.7);
-  background: rgba(216, 176, 84, 0.12);
-}
-
-:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-theme-toggle__icon--moon {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
-}
-
-:is(html[data-theme="dark"], html[data-chrome="dark"]) .mb-theme-toggle__icon--sun {
-  opacity: 0;
-  transform: rotate(60deg) scale(0.6);
-}
-
-@media (max-width: 767.98px) {
-  .mb-theme-toggle {
-    --mb-toggle-size: 38px;
-    margin-right: 8px;
-  }
-}
-
-/* ==========================================================================
    10. ACCESSIBILITÉ
    ========================================================================== */
 
@@ -856,12 +765,20 @@ html[data-theme="dark"] :is(.mb-map, .mb-map.leaflet-container) {
   background: #1a1d22 !important;
 }
 
+/* Carte anthracite en niveaux de gris : inversion puis désaturation complète.
+   Le hue-rotate d'avant laissait passer les verts des parcs et les bleus des
+   équipements sur les tuiles OSM ; la carte se lit maintenant en gris. */
 html[data-theme="dark"] .mb-map .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.78) contrast(0.92) grayscale(0.35) !important;
+  filter: invert(1) grayscale(1) brightness(0.86) contrast(1.06) !important;
 }
 
 html[data-theme="dark"] .mb-map-tint {
-  opacity: 0.5;
+  opacity: 0.35;
+}
+
+/* vignettage plus marqué pour asseoir la carte dans la page sombre */
+html[data-theme="dark"] .mb-map::after {
+  box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.45) !important;
 }
 
 html[data-theme="dark"] .mb-map-card {
@@ -900,6 +817,13 @@ html[data-theme="dark"] :where(#smooth-content, body) :is(p, li, small, em, stro
 /* ==========================================================================
    15. ÉCOSYSTÈME 360° (cartes punaisées)
    ========================================================================== */
+
+/* Le fond de la section « roadmap » est doré (voir curves.css). En sombre, le
+   champagne devient un bronze profond : le texte clair reste lisible et la
+   section garde son identité dorée. */
+html[data-theme="dark"] section#ecosysteme-roadmap.curve-bottom::after {
+  background: linear-gradient(158deg, #2b2213 0%, #3f3018 40%, #5a4420 100%) !important;
+}
 
 html[data-theme="dark"] :is(.pinned-card, .roadmap-header-badge) {
   background-color: var(--mb-surface) !important;
@@ -1337,13 +1261,48 @@ html[data-theme="dark"] .contact-info-link:hover {
   color: var(--mb-gold-1) !important;
 }
 
-/* Chromium : un backdrop-filter posé sur l'en-tête refloute ses propres
-   enfants — logo et CTA apparaissaient voilés dès que le voile flouté du bas
-   d'écran est présent (largeurs < 1200 px). Le bandeau est déjà opaque à 94 %,
-   on retire donc le filtre du conteneur : le logo redevient net comme en clair. */
+/* En-tête : la barre redevient une pilule pleine, comme en thème clair —
+   surface anthracite plus claire que le fond de page (--mb-surface), liseré et
+   ombre, pour qu'elle se détache nettement des sections au lieu de flotter en
+   transparent. Le backdrop-filter reste retiré : sur ce fond il voilait le
+   logo et dessinait un halo rectangulaire. */
 :is(html[data-theme="dark"], html[data-chrome="dark"]) .header-area {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) :is(
+  .header-area .header-navigation,
+  .header-one .header-navigation,
+  .sticky.header-one .header-navigation
+) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  background-color: var(--mb-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--mb-line) !important;
+  border-radius: 53px !important;
+  box-shadow: 0 16px 44px -30px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Bouton MENU : l'encre foncée du thème clair disparaissait sur le bandeau
+   anthracite, on repasse l'icône et le libellé en clair. */
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-area .mb-menu-toggle,
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-area .mb-menu-toggle__txt {
+  color: var(--mb-text) !important;
+}
+
+/* Le conteneur des barres ne doit porter aucun fond : c'est lui qui recevait
+   la couleur et transformait le pictogramme en bloc plein. Seules les trois
+   <i> sont peintes, elles suivent la couleur du bouton. */
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-area .mb-menu-toggle__bars {
+  background-color: transparent !important;
+}
+
+:is(html[data-theme="dark"], html[data-chrome="dark"]) .header-area .mb-menu-toggle__bars i {
+  background-color: currentColor !important;
 }
 
 /* Triade « Emplacements / Architecture / Rentabilité » : les couleurs sont
@@ -1842,6 +1801,17 @@ html[data-theme="dark"] :is(
 html[data-theme="dark"] :is(.ecosystem-hero, .contact-hero, .blog-hero, .about-hero) {
   background-color: var(--mb-bg-deep) !important;
   background-image: none !important;
+}
+
+/* Page Contact : le héros portait le même anthracite que le fond de page, les
+   deux zones se fondaient. Un navy profond plein sépare nettement le bandeau
+   « Contactez-nous » de la section « Nos coordonnées ». */
+/* `#smooth-content` donne la spécificité nécessaire face à la règle générique
+   `main section:not(...)` qui repeint toutes les sections en --mb-bg. */
+html[data-theme="dark"] #smooth-content section.contact-hero {
+  background-color: #16202c !important;
+  background-image: none !important;
+  border-bottom: 1px solid rgba(216, 176, 84, 0.22) !important;
 }
 
 /* --- Fil d'Ariane et pastilles de carte : or et encre, pas de coral ----- */

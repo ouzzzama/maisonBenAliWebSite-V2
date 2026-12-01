@@ -22,7 +22,7 @@ const awaking = localFont({
 
 export const metadata: Metadata = {
   title: "Maison Benali — CRM",
-  description: "CRM interne : leads, clients, réservations, Benali Cars, projets et finances.",
+  description: "CRM interne Maison Benali : leads, clients, finances.",
   /* Same favicon as maisonbenali.com (assets/images/favicon.png). */
   icons: {
     icon: [

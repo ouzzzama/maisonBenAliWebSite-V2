@@ -329,7 +329,7 @@ export function CarsView({
         open={open}
         onClose={() => setOpen(false)}
         title={editing ? `Location ${editing.reference}` : "Nouvelle location"}
-        description="Le total est recalculé à partir des dates et du tarif journalier."
+        description="Total recalculé selon les dates et le tarif."
         size="lg"
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

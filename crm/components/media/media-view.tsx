@@ -154,7 +154,7 @@ export function MediaView({ initial }: { initial: MediaAsset[] }) {
       <PageHeader
         eyebrow="CMS"
         title="Médias & images dynamiques"
-        description="Une seule bibliothèque ; chaque image est rattachée à un emplacement public via une clé CMS."
+        description="Chaque image est liée à un emplacement public."
         actions={
           <Button variant="coral" onClick={openCreate}>
             <ImagePlus className="size-4" /> Ajouter une image
@@ -350,7 +350,7 @@ export function MediaView({ initial }: { initial: MediaAsset[] }) {
         description={
           storage
             ? `Fichier envoyé vers : ${storage.label}. L'URL publique obtenue peut être réutilisée partout dans le CRM.`
-            : "Déposez un fichier : il est compressé puis envoyé sur l'hébergement, et son URL publique est réutilisable partout."
+            : "Déposez un fichier : compressé, hébergé, URL réutilisable."
         }
       >
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

@@ -121,9 +121,7 @@ export function MilestonesEditor({
         ))}
 
         {value.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-ink/20 bg-white/70 px-3 py-4 text-center text-[12.5px] text-ink/45">
-            Aucun jalon pour l’instant — ajoutez la première étape du chantier.
-          </p>
+          <p className="rounded-xl border border-dashed border-ink/20 bg-white/70 px-3 py-4 text-center text-[12.5px] text-ink/45">Aucun jalon.</p>
         ) : null}
       </div>
 

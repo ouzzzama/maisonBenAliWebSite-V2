@@ -313,7 +313,7 @@ export function FinanceView({
       <PageHeader
         eyebrow="Finance"
         title="Trésorerie & revenus"
-        description="Encaissements consolidés par secteur : vente, VEFA, location, cars et boutique — plus les revenus et la portée des portails marketplaces."
+        description="Encaissements par secteur et revenus des portails."
         actions={
           <Button variant="coral" onClick={() => setOpen(true)}>
             <Plus className="size-4" /> Nouvelle transaction
@@ -404,9 +404,7 @@ export function FinanceView({
             <h2 className="text-[14px] font-semibold text-ink">
               Marketplaces — retombées & revenus
             </h2>
-            <p className="mt-0.5 text-[11px] text-muted">
-              Vues, contacts et encaissements rattachés à chaque portail de diffusion.
-            </p>
+            <p className="mt-0.5 text-[11px] text-muted">Vues, contacts et encaissements par portail.</p>
           </div>
           <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-ink/50">
             <span>
@@ -486,11 +484,7 @@ export function FinanceView({
         </div>
 
         {marketplaceTotals.collected === 0 ? (
-          <p className="mt-2.5 text-[11px] text-ink/40">
-            Aucun encaissement rattaché pour l&apos;instant : choisissez « Portail d&apos;origine »
-            dans une transaction — ou nommez le portail dans le libellé — pour voir le revenu par
-            marketplace.
-          </p>
+          <p className="mt-2.5 text-[11px] text-ink/40">Aucun encaissement rattaché à un portail.</p>
         ) : null}
       </div>
 
